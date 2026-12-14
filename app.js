@@ -323,7 +323,9 @@ function installAuthUI() {
     }
   });
   $("closeAuth").addEventListener("click", () => { $("authForm").hidden = true; });
-}function connectFirebase() {
+}
+
+function connectFirebase() {
   if (!configReady()) {
     fileList.innerHTML = `<div class="empty-state"><div>☁</div><h3>Firebase setup required</h3><p>Follow SETUP.md and add your Firebase web config in app.js.</p></div>`;
     $("totalFiles").textContent = "—";
@@ -342,7 +344,7 @@ function installAuthUI() {
       $("postNoticeBtn").hidden = !adminUser;
       const panel = $("authPanel");
       if (user) {
-        panel.innerHTML = '<div class="auth-status">Signed in as <strong>' + safeText(user.displayName || user.email || user.phoneNumber || "Uploader") + '</strong><button class="auth-action" id="signOutBtn">Sign out</button></div>';
+        panel.innerHTML = '<div class="auth-status">Signed in as <strong>' + safeText(user.displayName || user.email || "Google user") + '</strong><button class="auth-action" id="signOutBtn">Sign out</button></div>';
         $("uploadTopBtn").hidden = false;
         $("signOutBtn").addEventListener("click", () => signOut(auth).catch(error => toast(error.message)));
       } else {
