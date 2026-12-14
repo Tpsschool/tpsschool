@@ -2,18 +2,18 @@
 
 ## Access behavior
 - Anyone can browse the library and download public files without signing in.
-- Users must sign in with Firebase before uploading.
+- Users must sign in with Google through Firebase before uploading. First-time Google sign-ins create their account automatically.
 - New uploads are stored in the public Supabase Storage bucket named `school-files`.
 - Existing Firebase Storage links may remain in the library; new uploads use Supabase.
 
 ## 1. Firebase Authentication
-In Firebase Console → Authentication → Sign-in method, enable the providers you want to offer:
-- **Email/Password** for email sign-in, account creation, and password reset.
-- **Google** for Google sign-in.
-- **Phone** for OTP sign-in. Configure the required phone-auth settings and authorized domains.
+The website uses **Google sign-in only**. In Firebase Console → Authentication → Sign-in method, enable **Google** and save the provider settings. Email/Password and Phone providers are not used by the website.
 
-In Firebase Console → Authentication → Settings → Authorized domains, add your GitHub Pages host:
-`nazish906024-eng.github.io`
+In Firebase Console → Authentication → Settings → Authorized domains, make sure these website hosts are listed:
+- `tpsschool.vercel.app`
+- `tpsschool.github.io`
+
+New users are registered automatically the first time they continue with Google; returning users are signed in to the same Firebase account.
 
 ## 2. Firestore rules
 Publish the rules from `firestore.rules` in Firebase Console → Firestore Database → Rules. They allow public reads, authenticated uploads tied to the signed-in user's UID, and rename/delete operations by the file owner or configured administrator.
@@ -46,7 +46,7 @@ supabase functions deploy delete-file --no-verify-jwt
 Also publish the updated `firestore.rules` in Firebase Console → Firestore Database → Rules. Without the updated rules, rename and metadata deletion will be rejected.
 
 ## 6. Test
-1. Open SunnyClassDrive and sign in with an enabled provider.
+1. Open TPS School and choose **Sign in / Register → Continue with Google**. For a first-time user, Firebase creates the account automatically.
 2. Upload a small PDF.
 3. Check that it appears in the library.
 4. Open the site in a private browser window; the file should appear and download without signing in.
