@@ -3,7 +3,7 @@
 // 2) Keep the Firebase project in test/development only until rules are reviewed.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, updateDoc, deleteDoc, doc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -299,11 +299,29 @@ function installAuthUI() {
     '<section class="auth-panel" id="authPanel"></section>' +
     '<div class="auth-form" id="authForm" hidden>' +
     '<strong>Welcome to TPS School</strong>' +
-    '<p class="auth-intro">Sign in securely with your Google account. New users are registered automatically.</p>' +
+    '<p class="auth-intro">Continue with Google, or use your email and password. New email accounts must verify their email address.</p>' +
     '<button class="auth-action auth-wide google-auth-btn" id="googleSignIn" type="button"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>' +
+    '<div class="auth-divider"><span>OR</span></div>' +
+    '<form id="emailAuthForm">' +
+    '<label for="authEmail">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>' +
+    '<label for="authPassword">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label>' +
+    '<button class="auth-action auth-wide email-auth-btn" id="emailAuthSubmit" type="submit">Create account</button>' +
+    '</form>' +
+    '<button class="auth-mode-toggle" id="authModeToggle" type="button">Already registered? Sign in</button>' +
     '<button class="auth-action auth-wide" id="closeAuth" type="button">Close</button>' +
     '<p id="authMessage" aria-live="polite"></p></div>');
+  let createMode = true;
   const message = text => { $("authMessage").textContent = text; };
+  const modeButton = $("authModeToggle");
+  const submitButton = $("emailAuthSubmit");
+  const passwordInput = $("authPassword");
+  const updateMode = () => {
+    submitButton.textContent = createMode ? "Create account" : "Sign in with email";
+    passwordInput.autocomplete = createMode ? "new-password" : "current-password";
+    modeButton.textContent = createMode ? "Already registered? Sign in" : "New to TPS School? Create account";
+    message("");
+  };
+  modeButton.addEventListener("click", () => { createMode = !createMode; updateMode(); });
   $("googleSignIn").addEventListener("click", async () => {
     const button = $("googleSignIn");
     button.disabled = true;
@@ -322,9 +340,45 @@ function installAuthUI() {
       button.disabled = false;
     }
   });
+  $("emailAuthForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = $("authEmail").value.trim();
+    const password = passwordInput.value;
+    submitButton.disabled = true;
+    message(createMode ? "Creating your account…" : "Signing you in…");
+    try {
+      if (createMode) {
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await sendEmailVerification(credential.user);
+        await signOut(auth);
+        message("Account created. Check your inbox and verify your email, then return here and sign in.");
+      } else {
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        if (!credential.user.emailVerified) {
+          await sendEmailVerification(credential.user);
+          await signOut(auth);
+          message("Please verify your email first. We sent you a fresh verification link.");
+          return;
+        }
+        $("authForm").hidden = true;
+        toast("Signed in successfully.");
+      }
+    } catch (error) {
+      const messages = {
+        "auth/email-already-in-use":"This email already has an account. Switch to Sign in.",
+        "auth/weak-password":"Choose a password with at least 6 characters.",
+        "auth/invalid-email":"Enter a valid email address.",
+        "auth/invalid-credential":"Email or password is incorrect.",
+        "auth/user-disabled":"This account has been disabled.",
+        "auth/too-many-requests":"Too many attempts. Please wait and try again."
+      };
+      message(messages[error.code] || error.message || "Email sign-in failed. Please try again.");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
   $("closeAuth").addEventListener("click", () => { $("authForm").hidden = true; });
 }
-
 function connectFirebase() {
   if (!configReady()) {
     fileList.innerHTML = `<div class="empty-state"><div>☁</div><h3>Firebase setup required</h3><p>Follow SETUP.md and add your Firebase web config in app.js.</p></div>`;
