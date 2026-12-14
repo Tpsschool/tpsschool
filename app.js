@@ -1,9 +1,9 @@
-// SunnyClassDrive — public school file hub (no login).
+// TPS School — public school file hub with Google-only uploader sign-in.
 // 1) Paste your Firebase web configuration below.
 // 2) Keep the Firebase project in test/development only until rules are reviewed.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, updateDoc, deleteDoc, doc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -298,63 +298,32 @@ function installAuthUI() {
   document.querySelector(".topbar").insertAdjacentHTML("afterend",
     '<section class="auth-panel" id="authPanel"></section>' +
     '<div class="auth-form" id="authForm" hidden>' +
-    '<strong>Uploader account</strong>' +
-    '<button class="auth-action auth-wide" id="googleSignIn" type="button">Continue with Google</button>' +
-    '<div class="auth-divider">OR</div>' +
-    '<label>Phone number<input id="phoneNumber" type="tel" inputmode="tel" placeholder="+91 9876543210" autocomplete="tel"></label>' +
-    '<div id="recaptcha-container"></div>' +
-    '<button class="auth-action auth-wide" id="sendOtp" type="button">Send OTP</button>' +
-    '<div id="otpArea" hidden><label>Verification code<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP"></label><button class="primary-btn" id="verifyOtp" type="button">Verify &amp; sign in</button></div>' +
-    '<details class="email-login"><summary>Use email and password instead</summary>' +
-    '<form id="emailAuthForm"><label>Email<input id="authEmail" type="email" required autocomplete="username"></label><label>Password<input id="authPassword" type="password" minlength="6" required autocomplete="current-password"></label><button class="primary-btn" id="authSubmit" type="submit">Sign in</button><button class="auth-action" id="toggleAuth" type="button">Create account</button><button class="auth-action" id="resetPassword" type="button">Forgot password?</button></form></details>' +
-    '<button class="auth-action" id="closeAuth" type="button">Close</button><p id="authMessage" aria-live="polite"></p></div>');
-  let register = false, confirmationResult = null, recaptchaVerifier = null;
+    '<strong>Welcome to TPS School</strong>' +
+    '<p class="auth-intro">Sign in securely with your Google account. New users are registered automatically.</p>' +
+    '<button class="auth-action auth-wide google-auth-btn" id="googleSignIn" type="button"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>' +
+    '<button class="auth-action auth-wide" id="closeAuth" type="button">Close</button>' +
+    '<p id="authMessage" aria-live="polite"></p></div>');
   const message = text => { $("authMessage").textContent = text; };
   $("googleSignIn").addEventListener("click", async () => {
+    const button = $("googleSignIn");
+    button.disabled = true;
     message("Opening Google sign-in…");
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); $("authForm").hidden = true; toast("Signed in with Google."); }
-    catch (error) { message(error.message || "Google sign-in failed."); }
-  });
-  $("sendOtp").addEventListener("click", async () => {
-    const phone = $("phoneNumber").value.trim().replace(/[\s()-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) { message("Enter a valid phone number with country code, e.g. +91 9876543210."); return; }
-    $("sendOtp").disabled = true; message("Preparing secure verification…");
     try {
-      if (!recaptchaVerifier) recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-      confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-      $("otpArea").hidden = false;
-      message("OTP sent. Check your phone and enter the code.");
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(auth, provider);
+      $("authForm").hidden = true;
+      toast("Signed in with Google.");
     } catch (error) {
-      message(error.message || "Could not send OTP. Check Firebase Phone sign-in settings.");
-      if (recaptchaVerifier) { try { await recaptchaVerifier.clear(); } catch (_) {} recaptchaVerifier = null; }
-    } finally { $("sendOtp").disabled = false; }
+      message(error.code === "auth/popup-closed-by-user"
+        ? "Sign-in was cancelled. You can try again."
+        : error.message || "Google sign-in failed. Please try again.");
+    } finally {
+      button.disabled = false;
+    }
   });
-  $("verifyOtp").addEventListener("click", async () => {
-    const code = $("otpCode").value.trim();
-    if (!confirmationResult || !/^\d{6}$/.test(code)) { message("Enter the 6-digit verification code."); return; }
-    try { await confirmationResult.confirm(code); $("authForm").hidden = true; toast("Phone number verified. Signed in."); }
-    catch (error) { message(error.message || "OTP verification failed."); }
-  });
-  $("toggleAuth").addEventListener("click", () => { register = !register; $("authSubmit").textContent = register ? "Create account" : "Sign in"; $("toggleAuth").textContent = register ? "I already have an account" : "Create account"; });
   $("closeAuth").addEventListener("click", () => { $("authForm").hidden = true; });
-  $("emailAuthForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    const email = $("authEmail").value.trim(), password = $("authPassword").value;
-    message("Please wait…");
-    try {
-      if (register) await createUserWithEmailAndPassword(auth, email, password);
-      else await signInWithEmailAndPassword(auth, email, password);
-      $("authForm").hidden = true; toast("Signed in successfully.");
-    } catch (error) { message(error.message); }
-  });
-  $("resetPassword").addEventListener("click", async () => {
-    const email = $("authEmail").value.trim();
-    if (!email) { message("Enter your email first."); return; }
-    try { await sendPasswordResetEmail(auth, email); message("Password reset email sent."); }
-    catch (error) { message(error.message); }
-  });
-}
-function connectFirebase() {
+}function connectFirebase() {
   if (!configReady()) {
     fileList.innerHTML = `<div class="empty-state"><div>☁</div><h3>Firebase setup required</h3><p>Follow SETUP.md and add your Firebase web config in app.js.</p></div>`;
     $("totalFiles").textContent = "—";
