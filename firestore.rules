@@ -20,7 +20,7 @@ service cloud.firestore {
         && request.resource.data.downloadURL is string
         && request.resource.data.storagePath is string
         && request.resource.data.className in ['Class 9', 'Class 10']
-        && request.resource.data.subject in ['English', 'Sanskrit', 'Mathematics', 'Science', 'Social Science'];
+        && request.resource.data.subject in ['English', 'Sanskrit', 'Urdu', 'Mathematics', 'Science', 'Social Science'];
       // Admin Firebase Authentication UID.
       allow update: if request.auth != null
         && (resource.data.uploadedBy == request.auth.uid || isSunnyClassAdmin())
