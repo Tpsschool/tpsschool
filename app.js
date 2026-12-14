@@ -687,10 +687,10 @@ const brandIntro = $("brandIntro");
 if (brandIntro) {
   let shouldPlayIntro = true;
   try {
-    shouldPlayIntro = sessionStorage.getItem("sunnyclassIntroPlayed") !== "1";
-    if (shouldPlayIntro) sessionStorage.setItem("sunnyclassIntroPlayed", "1");
+    shouldPlayIntro = sessionStorage.getItem("tpsschoolIntroPlayed") !== "1";
+    if (shouldPlayIntro) sessionStorage.setItem("tpsschoolIntroPlayed", "1");
   } catch (error) {
-    console.warn("SunnyClass intro session state could not be saved:", error);
+    console.warn("TPS School intro session state could not be saved:", error);
   }
 
   // On Back/Forward navigation or refresh, remove the intro before it can flash.
