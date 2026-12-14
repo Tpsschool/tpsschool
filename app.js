@@ -522,10 +522,18 @@ $("cancelUploadOptions").addEventListener("click", closeUploadOptions);
 $("uploadOptionsModal").addEventListener("click", event => {
   if (event.target.matches("[data-close-upload]")) closeUploadOptions();
 });
-$("chooseUploadFiles").addEventListener("click", () => {
-  if (!CLASSES.includes($("uploadClass").value)) return toast("Please choose Class 9 or Class 10 first.");
-  if (!SUBJECTS.includes($("uploadSubject").value)) return toast("Please choose a subject first.");
-  $("fileInput").click();
+$("chooseUploadFiles").addEventListener("click", event => {
+  // Keep the native file-picker activation attached to the user's direct tap.
+  // This is more reliable in Android WebViews than calling click() on a display:none input.
+  if (!CLASSES.includes($("uploadClass").value)) {
+    event.preventDefault();
+    toast("Please choose Class 9 or Class 10 first.");
+    return;
+  }
+  if (!SUBJECTS.includes($("uploadSubject").value)) {
+    event.preventDefault();
+    toast("Please choose a subject first.");
+  }
 });
 $("fileInput").addEventListener("change", event => {
   if (event.target.files?.length) closeUploadOptions();
