@@ -313,3 +313,13 @@ body.modal-open{overflow:hidden}
   .board-countdown-heading time{align-self:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.board-countdown-unit{transition:none}.board-countdown-unit:hover{transform:none}}
+
+
+/* Email/password registration controls in the existing TPS School theme */
+.auth-divider{display:flex;align-items:center;gap:10px;margin:13px 0;color:#8298b5;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#304866}
+.auth-form .auth-wide{width:100%;margin:5px 0}
+.email-auth-btn{min-height:42px;background:linear-gradient(110deg,#1b5274,#21436a);border-color:#477ca8;color:#f0f7ff}
+.auth-mode-toggle{display:block;margin:9px auto 5px;padding:7px 9px;border:0;background:transparent;color:#8fcaff;font:600 11px "DM Sans",sans-serif;cursor:pointer}
+.auth-mode-toggle:hover{text-decoration:underline;color:#c5e6ff}
+.auth-form input:focus{outline:2px solid #4e9bd2;outline-offset:1px;border-color:#68b8ed}
