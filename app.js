@@ -662,7 +662,6 @@ $("viewToggle").addEventListener("click", () => {
   renderFiles();
 });
 // Uploads are started from the top Upload files button and its class/subject options modal.
-$("mobileMenu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 const yearElement = $("year");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
 
