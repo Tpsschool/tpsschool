@@ -95,7 +95,7 @@
           <article class="stat-card"><div class="stat-icon green">▤</div><div><p>Documents</p><strong id="totalDocs">—</strong></div><span class="stat-caption">PDF / DOC / DOCX</span></article>
         </section>
 
-        <input type="file" id="fileInput" multiple hidden accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
+        <input type="file" id="fileInput" class="native-file-input" aria-label="Select files to upload" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
         <div class="upload-options-modal" id="uploadOptionsModal" hidden role="dialog" aria-modal="true" aria-labelledby="uploadOptionsTitle">
           <div class="upload-options-backdrop" data-close-upload></div>
           <section class="upload-options-dialog">
@@ -113,7 +113,7 @@
               <p>Maximum 25 MB per file. Supported: PDF, PPT, DOC, Excel, TXT and images.</p>
               <div class="upload-options-actions">
                 <button class="secondary-btn" type="button" id="cancelUploadOptions">Cancel</button>
-                <button class="primary-btn" type="button" id="chooseUploadFiles">Choose files</button>
+                <label class="primary-btn" id="chooseUploadFiles" for="fileInput" role="button" tabindex="0">Choose files</label>
               </div>
             </div>
           </section>
