@@ -3,7 +3,7 @@
 // 2) Keep the Firebase project in test/development only until rules are reviewed.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, updateDoc, deleteDoc, doc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -307,6 +307,7 @@ function installAuthUI() {
     '<label for="authPassword">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label>' +
     '<button class="auth-action auth-wide email-auth-btn" id="emailAuthSubmit" type="submit">Create account</button>' +
     '</form>' +
+    '<button class="auth-mode-toggle" id="forgotPasswordBtn" type="button" hidden>Forgot password?</button>' +
     '<button class="auth-mode-toggle" id="authModeToggle" type="button">Already registered? Sign in</button>' +
     '<button class="auth-action auth-wide" id="closeAuth" type="button">Close</button>' +
     '<p id="authMessage" aria-live="polite"></p></div>');
@@ -319,9 +320,34 @@ function installAuthUI() {
     submitButton.textContent = createMode ? "Create account" : "Sign in with email";
     passwordInput.autocomplete = createMode ? "new-password" : "current-password";
     modeButton.textContent = createMode ? "Already registered? Sign in" : "New to TPS School? Create account";
+    $("forgotPasswordBtn").hidden = createMode;
     message("");
   };
   modeButton.addEventListener("click", () => { createMode = !createMode; updateMode(); });
+  $("forgotPasswordBtn").addEventListener("click", async () => {
+    const email = $("authEmail").value.trim();
+    if (!email) {
+      message("Enter your email address first, then tap Forgot password? again.");
+      $("authEmail").focus();
+      return;
+    }
+    const resetButton = $("forgotPasswordBtn");
+    resetButton.disabled = true;
+    message("Sending password reset email…");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      message("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      const messages = {
+        "auth/invalid-email":"Enter a valid email address.",
+        "auth/user-not-found":"If an account exists for this email, a password reset link will be sent.",
+        "auth/too-many-requests":"Too many attempts. Please wait and try again."
+      };
+      message(messages[error.code] || "Could not send the reset email. Please try again.");
+    } finally {
+      resetButton.disabled = false;
+    }
+  });
   $("googleSignIn").addEventListener("click", async () => {
     const button = $("googleSignIn");
     button.disabled = true;
