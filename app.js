@@ -547,7 +547,7 @@ fileList.addEventListener("click", async event => {
         ].filter(Boolean).join(" — ");
         throw new Error(detail);
       }
-      toast(result.warning || "File renamed successfully in SunnyClass and Supabase Storage.");
+      toast(result.warning || "File renamed successfully in TPS School and Supabase Storage.");
     } catch (error) { console.error(error); toast(error.message || "Could not rename file."); }
     return;
   }
@@ -625,7 +625,7 @@ function showInstallHelp() {
   } else if (/Android/i.test(ua)) {
     installHelp.innerHTML = 'If the install popup does not appear: open Chrome’s <b>⋮ menu</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.';
   } else {
-    installHelp.innerHTML = 'Open your browser menu and choose <b>Install SunnyClassDrive</b> or <b>Install app</b>, if available.';
+    installHelp.innerHTML = 'Open your browser menu and choose <b>Install TPS School</b> or <b>Install app</b>, if available.';
   }
   installHelp.hidden = false;
 }
@@ -663,7 +663,7 @@ installBtn.addEventListener("click", async () => {
 window.addEventListener("appinstalled", () => {
   installBtn.hidden = true;
   installHelp.hidden = true;
-  toast("SunnyClassDrive installed successfully.");
+  toast("TPS School installed successfully.");
 });
 
 // Keep a working manual-install option visible on browsers that do not
