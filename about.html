@@ -6,7 +6,15 @@
   <meta name="theme-color" content="#0b1220" />
   <title>About Me — TPS School</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css" />
+  <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("tpsschool-theme") === "light" ? "light" : "dark";
+      } catch (_) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+  <link rel="stylesheet" href="style.css?v=20261215-glass1" />
   <style>
     .about-wrap{max-width:920px;margin:0 auto;padding:26px 22px 64px}
     .about-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 24px;border-bottom:1px solid #263b56}
@@ -34,7 +42,7 @@
   <main class="about-wrap">
     <header class="about-top">
       <a href="./" aria-label="TPS School home"><img src="sunnyclass-logo.svg?v=tpsschool-1" alt="TPS School — Upload at Home, Learn in School" /></a>
-      <a href="./">← Back to Home</a>
+      <div class="page-header-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☼</span><span class="theme-toggle-label">Light mode</span></button><a href="./">← Back to Home</a></div>
     </header>
     <article class="about-card">
       <section class="about-hero">
@@ -60,5 +68,6 @@
     </article>
     <footer class="about-footer">TPS School · Upload at Home | Learn in School</footer>
   </main>
+  <script src="theme.js"></script>
 </body>
 </html>
