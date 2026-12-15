@@ -6,7 +6,15 @@
   <meta name="theme-color" content="#0b1220" />
   <title>Privacy Policy — TPS School</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css" />
+  <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("tpsschool-theme") === "light" ? "light" : "dark";
+      } catch (_) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+  <link rel="stylesheet" href="style.css?v=20261215-glass1" />
   <style>
     .policy-wrap{max-width:900px;margin:0 auto;padding:34px 22px 64px}
     .policy-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0 28px;border-bottom:1px solid #263b56}
@@ -25,7 +33,7 @@
   <main class="policy-wrap">
     <header class="policy-top">
       <a href="./" aria-label="Back to TPS School"><img src="sunnyclass-logo.svg?v=tpsschool-1" alt="TPS School — Upload at Home, Learn in School" /></a>
-      <a href="./">← Back to TPS School</a>
+      <div class="page-header-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☼</span><span class="theme-toggle-label">Light mode</span></button><a href="./">← Back to TPS School</a></div>
     </header>
     <article class="policy-card">
       <h1>Privacy Policy</h1>
@@ -64,5 +72,6 @@
       TPS School · Upload at Home | Learn in School
     </footer>
   </main>
+  <script src="theme.js"></script>
 </body>
 </html>
