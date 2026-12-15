@@ -861,3 +861,270 @@ textarea:focus-visible {
   .primary-btn,
   .theme-toggle { animation: none !important; transition: none !important; }
 }
+
+
+/* ===== TPS SCHOOL: bold premium glass finish (visual-only layer) ===== */
+:root {
+  --glass-edge: rgba(125, 220, 255, .34);
+  --glass-shine: rgba(222, 248, 255, .12);
+  --glass-shadow: 0 20px 48px rgba(0, 5, 16, .28);
+}
+body {
+  background-image:
+    radial-gradient(ellipse at 8% 8%, rgba(0, 220, 255, .19), transparent 30%),
+    radial-gradient(ellipse at 92% 18%, rgba(35, 113, 255, .18), transparent 32%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 180, 220, .10), transparent 38%),
+    linear-gradient(135deg, #050d1b 0%, #091a30 48%, #071426 100%);
+  background-attachment: fixed;
+}
+.sidebar {
+  background: linear-gradient(155deg, rgba(9, 28, 49, .88), rgba(5, 16, 32, .76));
+  border-right: 1px solid rgba(100, 211, 245, .28);
+  box-shadow: 12px 0 48px rgba(0, 0, 0, .22), inset -1px 0 0 rgba(255,255,255,.045);
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+.topbar {
+  border-bottom: 1px solid rgba(117, 211, 244, .22);
+  background: linear-gradient(90deg, rgba(7, 24, 43, .28), rgba(10, 34, 56, .16));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.storage-card,
+.stat-card,
+.upload-panel,
+.notice-board,
+.folder-browser,
+.global-search-bar,
+.file-list-wrap,
+.file-list:not(.grid-view) .file-row,
+.file-list.grid-view .file-row,
+.notice-card,
+.auth-panel,
+.auth-form,
+.preview-dialog,
+.notice-form-dialog,
+.upload-options-dialog,
+.about-card,
+.policy-card,
+.board-countdown {
+  position: relative;
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(145deg, rgba(30, 73, 105, .64), rgba(9, 27, 49, .72));
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(52, 205, 245, .07);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+}
+.stat-card,
+.storage-card,
+.notice-board,
+.folder-browser,
+.global-search-bar,
+.upload-panel,
+.about-card,
+.policy-card,
+.board-countdown {
+  overflow: hidden;
+}
+.stat-card::before,
+.storage-card::before,
+.notice-board::before,
+.folder-browser::before,
+.global-search-bar::before,
+.upload-panel::before,
+.about-card::before,
+.policy-card::before,
+.board-countdown::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(221,250,255,.72), rgba(34,211,238,.42), transparent);
+}
+.stat-card { border-radius: 17px; }
+.storage-card { border-radius: 17px; }
+.upload-panel {
+  border-style: solid;
+  border-color: rgba(67, 209, 246, .46);
+  background: linear-gradient(115deg, rgba(18, 68, 99, .64), rgba(12, 32, 57, .68));
+  box-shadow: 0 18px 46px rgba(0, 8, 22, .24), inset 0 1px 0 rgba(255,255,255,.16), 0 0 34px rgba(34,211,238,.075);
+}
+.notice-board,
+.folder-browser,
+.global-search-bar { border-radius: 18px; }
+.file-list-wrap {
+  border-radius: 17px;
+  background: rgba(6, 22, 40, .62);
+  border-color: rgba(112, 211, 242, .3);
+  box-shadow: 0 20px 50px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.file-list-head {
+  background: linear-gradient(90deg, rgba(26, 66, 94, .82), rgba(15, 43, 68, .82));
+  border-bottom-color: rgba(120, 215, 245, .24);
+}
+.file-list:not(.grid-view) .file-row,
+.file-list.grid-view .file-row {
+  background: linear-gradient(110deg, rgba(23, 54, 82, .72), rgba(12, 34, 57, .66));
+  border-color: rgba(112, 195, 226, .2);
+}
+.file-list:not(.grid-view) .file-row:hover,
+.file-list.grid-view .file-row:hover {
+  background: linear-gradient(110deg, rgba(30, 87, 116, .84), rgba(15, 51, 78, .82));
+  border-color: rgba(34, 211, 238, .58);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 0 22px rgba(34,211,238,.08);
+}
+.folder-card {
+  border: 1px solid rgba(119, 211, 243, .36);
+  background: linear-gradient(145deg, rgba(39, 91, 125, .72), rgba(12, 37, 64, .8));
+  box-shadow: 0 16px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(34,211,238,.08);
+}
+.folder-card:hover {
+  border-color: rgba(70, 230, 255, .8);
+  box-shadow: 0 20px 42px rgba(0,0,0,.27), 0 0 30px rgba(34,211,238,.16), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.search-box,
+select,
+.auth-form input,
+.notice-form input,
+.notice-form textarea {
+  background: rgba(5, 20, 38, .68);
+  border-color: rgba(115, 204, 237, .3);
+  box-shadow: inset 0 2px 9px rgba(0,0,0,.16), 0 1px 0 rgba(255,255,255,.045);
+}
+.primary-btn,
+.secondary-btn,
+.theme-toggle,
+.view-toggle,
+.row-action,
+.download-btn,
+.install-btn,
+.footer-contact,
+.auth-action {
+  border: 1px solid rgba(127, 220, 246, .38);
+  box-shadow: 0 9px 24px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+.primary-btn {
+  background: linear-gradient(120deg, rgba(34,211,238,.96), rgba(22,137,220,.96));
+  box-shadow: 0 10px 30px rgba(0, 190, 235, .24), inset 0 1px 0 rgba(255,255,255,.42);
+}
+.secondary-btn,
+.auth-action {
+  background: linear-gradient(135deg, rgba(38, 83, 116, .82), rgba(15, 43, 69, .82));
+}
+.theme-toggle {
+  background: linear-gradient(135deg, rgba(38, 91, 123, .86), rgba(11, 37, 63, .88));
+  border-color: rgba(78, 218, 249, .58);
+  box-shadow: 0 8px 25px rgba(0,0,0,.2), 0 0 20px rgba(34,211,238,.1), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.theme-toggle-icon { text-shadow: 0 0 14px rgba(34,211,238,.75); }
+.preview-dialog,
+.notice-form-dialog,
+.upload-options-dialog {
+  background: linear-gradient(145deg, rgba(18, 48, 73, .94), rgba(5, 22, 41, .96));
+  border-color: rgba(117, 213, 244, .48);
+  box-shadow: 0 30px 100px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.brand-intro {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(34,211,238,.3), transparent 30%),
+    radial-gradient(ellipse at 14% 80%, rgba(28,117,255,.24), transparent 36%),
+    radial-gradient(ellipse at 88% 15%, rgba(0,225,255,.16), transparent 32%),
+    linear-gradient(145deg, #030b18, #0b2440 55%, #061426);
+}
+.brand-intro img {
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 30px;
+  box-shadow: 0 32px 100px rgba(0,0,0,.5), 0 0 70px rgba(34,211,238,.28), inset 0 1px 0 #fff;
+}
+
+/* Matching frosted-glass treatment in light mode, retaining legibility. */
+:root[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse at 8% 5%, rgba(34,211,238,.22), transparent 31%),
+    radial-gradient(ellipse at 92% 20%, rgba(59,130,246,.16), transparent 34%),
+    linear-gradient(135deg, #eaf5fb, #dcecf6 55%, #edf5fb);
+}
+:root[data-theme="light"] .sidebar {
+  background: linear-gradient(155deg, rgba(255,255,255,.88), rgba(234,246,252,.76));
+  border-right-color: rgba(54,135,168,.24);
+  box-shadow: 12px 0 40px rgba(42,91,120,.1), inset -1px 0 0 rgba(255,255,255,.8);
+}
+:root[data-theme="light"] .topbar {
+  background: rgba(245,252,255,.52);
+  border-bottom-color: rgba(80,145,175,.2);
+}
+:root[data-theme="light"] .storage-card,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .upload-panel,
+:root[data-theme="light"] .notice-board,
+:root[data-theme="light"] .folder-browser,
+:root[data-theme="light"] .global-search-bar,
+:root[data-theme="light"] .file-list-wrap,
+:root[data-theme="light"] .file-list:not(.grid-view) .file-row,
+:root[data-theme="light"] .file-list.grid-view .file-row,
+:root[data-theme="light"] .notice-card,
+:root[data-theme="light"] .auth-panel,
+:root[data-theme="light"] .auth-form,
+:root[data-theme="light"] .about-card,
+:root[data-theme="light"] .policy-card,
+:root[data-theme="light"] .board-countdown {
+  background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(224,242,250,.7));
+  border-color: rgba(74,151,185,.3);
+  box-shadow: 0 18px 42px rgba(42,91,120,.1), inset 0 1px 0 rgba(255,255,255,.94);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+}
+:root[data-theme="light"] .file-list-wrap { background: rgba(239,249,253,.68); }
+:root[data-theme="light"] .file-list-head { background: rgba(215,237,247,.88); }
+:root[data-theme="light"] .folder-card {
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(216,240,249,.82));
+  border-color: rgba(63,150,184,.35);
+  box-shadow: 0 15px 32px rgba(42,91,120,.1), inset 0 1px 0 #fff;
+}
+:root[data-theme="light"] .upload-panel {
+  background: linear-gradient(120deg, rgba(211,246,252,.88), rgba(225,239,255,.82));
+}
+:root[data-theme="light"] .search-box,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .auth-form input,
+:root[data-theme="light"] .notice-form input,
+:root[data-theme="light"] .notice-form textarea {
+  background: rgba(255,255,255,.76);
+  border-color: rgba(79,148,178,.32);
+}
+:root[data-theme="light"] .secondary-btn,
+:root[data-theme="light"] .auth-action,
+:root[data-theme="light"] .theme-toggle,
+:root[data-theme="light"] .view-toggle,
+:root[data-theme="light"] .row-action,
+:root[data-theme="light"] .download-btn,
+:root[data-theme="light"] .install-btn,
+:root[data-theme="light"] .footer-contact {
+  background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(218,241,249,.88));
+  border-color: rgba(67,145,178,.34);
+  box-shadow: 0 8px 22px rgba(42,91,120,.1), inset 0 1px 0 #fff;
+}
+:root[data-theme="light"] .preview-dialog,
+:root[data-theme="light"] .notice-form-dialog,
+:root[data-theme="light"] .upload-options-dialog {
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(230,245,251,.96));
+  border-color: rgba(74,151,185,.38);
+  box-shadow: 0 28px 80px rgba(34,74,101,.22), inset 0 1px 0 #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stat-card, .folder-card, .primary-btn, .secondary-btn, .theme-toggle,
+  .row-action, .download-btn, .view-toggle {
+    transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background .24s ease;
+  }
+  .primary-btn:hover, .secondary-btn:hover, .theme-toggle:hover,
+  .row-action:hover, .download-btn:hover, .view-toggle:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-card, .folder-card, .primary-btn, .secondary-btn, .theme-toggle,
+  .row-action, .download-btn, .view-toggle { transition: none !important; }
+}
