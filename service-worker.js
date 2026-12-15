@@ -1,9 +1,10 @@
-const CACHE_NAME = "tpsschool-shell-v13";
+const CACHE_NAME = "tpsschool-shell-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./theme.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./sunnyclass-logo.svg",
