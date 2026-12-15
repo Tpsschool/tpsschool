@@ -14,7 +14,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261212-countdown2" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("tpsschool-theme") === "light" ? "light" : "dark";
+      } catch (_) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <link rel="stylesheet" href="style.css?v=20261215-glass1" />
       <meta name="google-adsense-account" content="ca-pub-8169859170012602">
     <meta name="google-site-verification" content="8X9Lq38PPHTyX91pdh10d3QnTOZThwBMuLLrE3QimYU" />
   </head>
@@ -67,6 +75,7 @@
           <div class="top-actions">
             <button class="install-btn" id="installBtn" hidden>↓ Install app</button>
             <span class="public-pill"><i></i> Public workspace</span>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☼</span><span class="theme-toggle-label">Light mode</span></button>
           </div>
         </header>
 
@@ -234,6 +243,7 @@
         window.setInterval(updateBoardCountdown, 1000);
       })();
     </script>
+    <script src="theme.js"></script>
     <script type="module" src="app.js"></script>
   </body>
   </html>
