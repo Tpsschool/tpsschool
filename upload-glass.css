@@ -1,0 +1,77 @@
+/* TPS School upload form — focused glassmorphism touch-up */
+#uploadOptionsModal .upload-options-body > label {
+  display: block;
+  padding: 14px 15px 15px;
+  margin: 0 0 14px;
+  border: 1px solid rgba(119, 219, 248, .27);
+  border-radius: 15px;
+  color: #dceefa;
+  background:
+    linear-gradient(135deg, rgba(89, 173, 211, .13), rgba(19, 54, 82, .24)),
+    rgba(7, 27, 48, .34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 9px 24px rgba(0,0,0,.12);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+#uploadOptionsModal .upload-options-body select#uploadClass,
+#uploadOptionsModal .upload-options-body select#uploadSubject {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 9px;
+  padding: 0 42px 0 14px;
+  color: #f1fbff;
+  border: 1px solid rgba(91, 213, 246, .42);
+  border-radius: 12px;
+  outline: none;
+  background-color: rgba(7, 27, 48, .72);
+  background-image: linear-gradient(135deg, rgba(59, 157, 198, .24), rgba(12, 42, 68, .36));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 7px 18px rgba(0,0,0,.16);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+#uploadOptionsModal .upload-options-body select#uploadClass:focus,
+#uploadOptionsModal .upload-options-body select#uploadSubject:focus {
+  border-color: rgba(49, 221, 255, .9);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .15), 0 0 24px rgba(34, 211, 238, .13), inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+#uploadOptionsModal .upload-options-body select option {
+  color: #edfaff;
+  background: #102b45;
+}
+
+:root[data-theme="light"] #uploadOptionsModal .upload-options-body > label {
+  color: #294a62;
+  border-color: rgba(71, 157, 190, .3);
+  background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(216, 240, 249, .72));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 9px 22px rgba(42,91,120,.08);
+}
+
+:root[data-theme="light"] #uploadOptionsModal .upload-options-body select#uploadClass,
+:root[data-theme="light"] #uploadOptionsModal .upload-options-body select#uploadSubject {
+  color: #203e55;
+  border-color: rgba(73, 155, 188, .4);
+  background-color: rgba(255,255,255,.78);
+  background-image: linear-gradient(135deg, rgba(255,255,255,.88), rgba(216, 239, 248, .78));
+  box-shadow: inset 0 1px 0 #fff, 0 7px 18px rgba(42,91,120,.08);
+}
+
+:root[data-theme="light"] #uploadOptionsModal .upload-options-body select option {
+  color: #203e55;
+  background: #f4fbfe;
+}
+
+@media (max-width: 520px) {
+  #uploadOptionsModal .upload-options-body > label { padding: 12px; }
+  #uploadOptionsModal .upload-options-body select#uploadClass,
+  #uploadOptionsModal .upload-options-body select#uploadSubject { min-height: 47px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #uploadOptionsModal .upload-options-body select#uploadClass,
+  #uploadOptionsModal .upload-options-body select#uploadSubject { transition: none; }
+}
