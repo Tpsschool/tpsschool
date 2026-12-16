@@ -148,7 +148,7 @@
           document.getElementById("successCountdown").textContent = Math.max(seconds, 0);
           if (seconds <= 0) {
             window.clearInterval(returnTimer);
-            window.location.href = "./";
+            window.location.href = "./?skipIntro=1";
           }
         }, 1000);
       } catch (error) {
