@@ -291,59 +291,16 @@ async function uploadOne(file) {
   $("progressBar").style.width = "100%";
   await addDoc(collection(db, "schoolFiles"), { name: safeName, originalName: safeName, storagePath: result.path, downloadURL: result.publicUrl, size: file.size, contentType: file.type || "application/octet-stream", uploadedBy: currentUser.uid, className, subject, createdAt: serverTimestamp() });
 }
-let uploadChimeContext = null;
-function prepareUploadChime() {
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!uploadChimeContext) uploadChimeContext = new AudioContextClass();
-    if (uploadChimeContext.state === "suspended") uploadChimeContext.resume().catch(() => {});
-  } catch (error) {
-    console.warn("Upload success sound is unavailable:", error);
-  }
-}
+const uploadSuccessAudio = new Audio("./assets/phonepe-success.mp3");
+uploadSuccessAudio.preload = "auto";
+function prepareUploadChime() { uploadSuccessAudio.load(); }
 function playUploadChime() {
   try {
-    if (!uploadChimeContext || uploadChimeContext.state !== "running") return;
-    const context = uploadChimeContext;
-    const now = context.currentTime;
-    const master = context.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.16, now + 0.018);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.94);
-    master.connect(context.destination);
-
-    // Original two-strike payment-style confirmation chime; silence is not included.
-    [783.99, 1046.5].forEach((frequency, index) => {
-      const start = now + (index === 0 ? 0 : 0.39);
-      const duration = index === 0 ? 0.34 : 0.56;
-      const voice = context.createGain();
-      voice.gain.setValueAtTime(0.0001, start);
-      voice.gain.exponentialRampToValueAtTime(index === 0 ? 0.68 : 0.82, start + 0.016);
-      voice.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      voice.connect(master);
-
-      const tone = context.createOscillator();
-      tone.type = "sine";
-      tone.frequency.setValueAtTime(frequency, start);
-      tone.connect(voice);
-      tone.start(start);
-      tone.stop(start + duration + 0.02);
-
-      const overtone = context.createOscillator();
-      const overtoneGain = context.createGain();
-      overtone.type = "sine";
-      overtone.frequency.setValueAtTime(frequency * 2, start);
-      overtoneGain.gain.setValueAtTime(0.0001, start);
-      overtoneGain.gain.exponentialRampToValueAtTime(0.075, start + 0.02);
-      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.7);
-      overtone.connect(overtoneGain);
-      overtoneGain.connect(master);
-      overtone.start(start);
-      overtone.stop(start + duration);
-    });
+    uploadSuccessAudio.pause();
+    uploadSuccessAudio.currentTime = 0;
+    uploadSuccessAudio.play().catch(error => console.warn("Upload success sound could not play:", error));
   } catch (error) {
-    console.warn("Upload success sound could not play:", error);
+    console.warn("Upload success sound is unavailable:", error);
   }
 }
 
