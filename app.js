@@ -309,17 +309,17 @@ function playUploadChime() {
     const now = context.currentTime;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.13, now + 0.018);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.82);
+    master.gain.exponentialRampToValueAtTime(0.16, now + 0.018);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.94);
     master.connect(context.destination);
 
-    // Original bright, rising success chime with a soft bell-like shimmer.
-    [659.25, 880, 1174.66].forEach((frequency, index) => {
-      const start = now + [0, 0.12, 0.27][index];
-      const duration = index === 2 ? 0.48 : 0.34;
+    // Original two-strike payment-style confirmation chime; silence is not included.
+    [783.99, 1046.5].forEach((frequency, index) => {
+      const start = now + (index === 0 ? 0 : 0.39);
+      const duration = index === 0 ? 0.34 : 0.56;
       const voice = context.createGain();
       voice.gain.setValueAtTime(0.0001, start);
-      voice.gain.exponentialRampToValueAtTime(index === 2 ? 0.72 : 0.58, start + 0.018);
+      voice.gain.exponentialRampToValueAtTime(index === 0 ? 0.68 : 0.82, start + 0.016);
       voice.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       voice.connect(master);
 
@@ -330,17 +330,17 @@ function playUploadChime() {
       tone.start(start);
       tone.stop(start + duration + 0.02);
 
-      const shimmer = context.createOscillator();
-      const shimmerGain = context.createGain();
-      shimmer.type = "sine";
-      shimmer.frequency.setValueAtTime(frequency * 2, start);
-      shimmerGain.gain.setValueAtTime(0.0001, start);
-      shimmerGain.gain.exponentialRampToValueAtTime(0.10, start + 0.02);
-      shimmerGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.72);
-      shimmer.connect(shimmerGain);
-      shimmerGain.connect(master);
-      shimmer.start(start);
-      shimmer.stop(start + duration);
+      const overtone = context.createOscillator();
+      const overtoneGain = context.createGain();
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(frequency * 2, start);
+      overtoneGain.gain.setValueAtTime(0.0001, start);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.075, start + 0.02);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.7);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(master);
+      overtone.start(start);
+      overtone.stop(start + duration);
     });
   } catch (error) {
     console.warn("Upload success sound could not play:", error);
