@@ -203,7 +203,7 @@
         playSuccessChime();
         document.getElementById("successTitle").textContent = "Upload Successful!";
         document.getElementById("successMessage").textContent = "Your file has been safely added to the school library.";
-        window.setTimeout(() => { window.location.href = "./?skipIntro=1"; }, 5000);
+        window.setTimeout(() => { window.location.href = "./?skipIntro=1"; }, 2500);
       } catch (error) {
         console.error(error);
         successScreen.hidden = true;
