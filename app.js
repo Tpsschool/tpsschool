@@ -168,6 +168,8 @@ function renderFolderBrowser() {
   const browser = $("folderBrowser");
   const filesSection = $("filesSection");
   if (!browser) return;
+  const searchActive = !!$("searchInput").value.trim();
+  browser.hidden = activeFilter === "FAVOURITES" || searchActive;
   if (!selectedLibraryClass) {
     browser.innerHTML = `
       <div class="folder-browser-heading"><div><p class="eyebrow">BROWSE YOUR LIBRARY</p><h2>Select your class</h2><p>Choose a class to see its subject folders.</p></div></div>
@@ -190,7 +192,7 @@ function renderFolderBrowser() {
     browser.innerHTML = `
       <div class="folder-browser-heading"><button class="folder-back-btn" type="button" data-folder-back="subjects">← ${safeText(selectedLibraryClass)} subjects</button><p class="eyebrow">OPEN FOLDER</p><h2>${safeText(selectedLibraryClass)} / ${safeText(selectedLibrarySubject)}</h2></div>`;
   }
-  if (filesSection) filesSection.hidden = !selectedLibrarySubject && !$("searchInput").value.trim() && activeFilter === "all";
+  if (filesSection) filesSection.hidden = !selectedLibrarySubject && !searchActive && activeFilter === "all";
 }
 
 function renderFiles() {
@@ -599,19 +601,24 @@ $("folderBrowser").addEventListener("click", event => {
   }
 });
 document.querySelectorAll(".nav-item[data-filter]").forEach(button => button.addEventListener("click", () => {
-  document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
-  button.classList.add("active");
+  document.querySelectorAll(".nav-item[data-filter]").forEach(item => item.classList.toggle("active", item === button));
   activeFilter = button.dataset.filter;
-  $("breadcrumbName").textContent = button.textContent.trim().replace(/\s+\d+$/, "");
-  if (activeFilter === "all") {
-    selectedLibraryClass = "";
-    selectedLibrarySubject = "";
-    $("searchInput").value = "";
-    renderFolderBrowser();
-  }
+  selectedLibraryClass = "";
+  selectedLibrarySubject = "";
+  $("searchInput").value = "";
+  $("breadcrumbName").textContent = activeFilter === "FAVOURITES" ? "Favourites" : "All files";
   renderFiles();
   $("sidebar").classList.remove("open");
+  $("mobileMenuBtn")?.setAttribute("aria-expanded", "false");
 }));
+const mobileMenuButton = $("mobileMenuBtn");
+if (mobileMenuButton) {
+  mobileMenuButton.addEventListener("click", () => {
+    const isOpen = $("sidebar").classList.toggle("open");
+    mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
+    mobileMenuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  });
+}
 fileList.addEventListener("click", async event => {
   const renameButton = event.target.closest("[data-rename]");
   if (renameButton) {
