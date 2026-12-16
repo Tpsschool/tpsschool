@@ -1,4 +1,4 @@
-const CACHE_NAME = "tpsschool-shell-v16";
+const CACHE_NAME = "tpsschool-shell-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
