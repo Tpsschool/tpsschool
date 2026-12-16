@@ -38,6 +38,7 @@ const SUPABASE_URL = "https://vwewwowlpaqdtutyniou.supabase.co";
 const EDGE_UPLOAD_URL = SUPABASE_URL + "/functions/v1/upload-file";
 const EDGE_DELETE_URL = SUPABASE_URL + "/functions/v1/delete-file";
 const EDGE_RENAME_URL = SUPABASE_URL + "/functions/v1/rename-file";
+const EDGE_STORAGE_USAGE_URL = SUPABASE_URL + "/functions/v1/storage-usage";
 // Replace this with your Firebase Authentication UID to enable admin controls.
 const ADMIN_FIREBASE_UIDS = new Set([
   "PzIm63AR4yZg3yqB5RjecaJ5D4J2",
@@ -46,6 +47,30 @@ const ADMIN_FIREBASE_UIDS = new Set([
 ]);
 function isAdmin(user = currentUser) {
   return !!user && ADMIN_FIREBASE_UIDS.has(user.uid);
+}
+async function loadAdminStorageUsage(user) {
+  const panel = $("adminStorageUsage");
+  const output = $("storageUsageText");
+  if (!panel || !output) return;
+  panel.hidden = !isAdmin(user);
+  if (!isAdmin(user)) return;
+  output.textContent = "Loading storage details…";
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch(EDGE_STORAGE_USAGE_URL, {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Storage report unavailable.");
+    const used = result.usedBytes ? formatSize(result.usedBytes) : "0 B";
+    const remaining = result.remainingBytes ? formatSize(result.remainingBytes) : "0 B";
+    output.textContent = used + " used · " + remaining + " remaining of " + formatSize(result.totalBytes);
+  } catch (error) {
+    console.error("Admin storage report:", error);
+    output.textContent = "Could not load storage usage.";
+  }
 }
 
 function toast(message) {
@@ -112,12 +137,15 @@ function openPreview(file) {
   body.innerHTML = "";
   if (type === "PDF") {
     const frame = document.createElement("iframe");
+    frame.loading = "lazy";
     frame.src = url;
     frame.title = "PDF preview";
     frame.className = "preview-frame";
     body.appendChild(frame);
   } else if (type === "IMAGE") {
     const image = document.createElement("img");
+    image.loading = "lazy";
+    image.decoding = "async";
     image.src = url;
     image.alt = file.name || "Image preview";
     image.className = "preview-image";
@@ -434,6 +462,7 @@ function connectFirebase() {
       }
       renderFiles();
       renderNotices();
+      loadAdminStorageUsage(user);
     });
     const noticesQuery = query(collection(db, "notices"), orderBy("createdAt", "desc"));
     onSnapshot(noticesQuery, snapshot => {
@@ -542,7 +571,11 @@ $("fileInput").addEventListener("change", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("uploadOptionsModal").hidden) closeUploadOptions();
 });
-$("searchInput").addEventListener("input", renderFiles);
+let searchDebounce;
+$("searchInput").addEventListener("input", () => {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(renderFiles, 140);
+});
 $("sortSelect").addEventListener("change", renderFiles);
 $("folderBrowser").addEventListener("click", event => {
   const classButton = event.target.closest("[data-class-folder]");
@@ -661,6 +694,50 @@ $("viewToggle").addEventListener("click", () => {
   $("viewToggle").setAttribute("aria-label", viewMode === "list" ? "Switch to grid view" : "Switch to list view");
   renderFiles();
 });
+// Sidebar YouTube player. Only standard YouTube video URLs are accepted.
+function getYouTubeVideoId(value) {
+  try {
+    const parsed = new URL(value);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+      if (parsed.pathname === "/watch") id = parsed.searchParams.get("v") || "";
+      else {
+        const match = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
+        id = match ? match[1] : "";
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  } catch (_) { return ""; }
+}
+function playSidebarVideo() {
+  const input = $("sidebarVideoUrl");
+  const frame = $("sidebarVideoFrame");
+  const message = $("sidebarVideoMessage");
+  const videoId = getYouTubeVideoId(input.value.trim());
+  if (!videoId) {
+    frame.hidden = true;
+    frame.innerHTML = "";
+    message.textContent = "Enter a valid YouTube video link.";
+    return;
+  }
+  const iframe = document.createElement("iframe");
+  iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?rel=0";
+  iframe.title = "TPS School sidebar video";
+  iframe.loading = "lazy";
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allowFullscreen = true;
+  frame.replaceChildren(iframe);
+  frame.hidden = false;
+  message.textContent = "If playback is blocked, this video may not allow embedding.";
+}
+$("sidebarVideoPlay").addEventListener("click", playSidebarVideo);
+$("sidebarVideoUrl").addEventListener("keydown", event => {
+  if (event.key === "Enter") playSidebarVideo();
+});
+
 // Uploads are started from the top Upload files button and its class/subject options modal.
 const yearElement = $("year");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
