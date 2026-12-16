@@ -291,20 +291,26 @@ async function uploadOne(file) {
   $("progressBar").style.width = "100%";
   await addDoc(collection(db, "schoolFiles"), { name: safeName, originalName: safeName, storagePath: result.path, downloadURL: result.publicUrl, size: file.size, contentType: file.type || "application/octet-stream", uploadedBy: currentUser.uid, className, subject, createdAt: serverTimestamp() });
 }
+function showUploadLoading() {
+  const screen = $("uploadSuccessScreen");
+  if (!screen) return;
+  screen.classList.add("is-loading");
+  $("uploadSuccessTitle").textContent = "Uploading your file…";
+  $("uploadSuccessMessage").textContent = "Please wait while your file is securely added to TPS School.";
+  screen.hidden = false;
+  document.body.classList.add("modal-open");
+}
 function showUploadSuccess(successCount, failedCount) {
   const screen = $("uploadSuccessScreen");
   if (!screen) return;
+  screen.classList.remove("is-loading");
   $("uploadSuccessTitle").textContent = failedCount ? "Upload Partially Complete" : "Upload Successful!";
   $("uploadSuccessMessage").textContent = failedCount
     ? successCount + " file" + (successCount === 1 ? "" : "s") + " saved successfully. " + failedCount + " could not be uploaded."
     : successCount + " file" + (successCount === 1 ? "" : "s") + " safely added to the school library.";
-  screen.hidden = false;
-  document.body.classList.add("modal-open");
   let remaining = 5;
-  $("uploadSuccessCountdown").textContent = remaining;
   const timer = window.setInterval(() => {
     remaining -= 1;
-    $("uploadSuccessCountdown").textContent = Math.max(remaining, 0);
     if (remaining <= 0) {
       window.clearInterval(timer);
       window.location.href = "./?skipIntro=1";
@@ -318,6 +324,7 @@ async function handleFiles(files) {
     toast("First add your Firebase configuration in app.js.");
     return;
   }
+  showUploadLoading();
   let successCount = 0;
   let failedCount = 0;
   for (const file of files) {
@@ -332,7 +339,16 @@ async function handleFiles(files) {
   }
   $("uploadProgress").hidden = true;
   $("fileInput").value = "";
-  if (successCount) showUploadSuccess(successCount, failedCount);
+  if (successCount) {
+    showUploadSuccess(successCount, failedCount);
+  } else {
+    const screen = $("uploadSuccessScreen");
+    if (screen) {
+      screen.hidden = true;
+      screen.classList.remove("is-loading");
+    }
+    document.body.classList.remove("modal-open");
+  }
 }
 function renderNotices() {
   const list = $("noticeList");
