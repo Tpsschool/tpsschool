@@ -87,8 +87,48 @@
         : "Could not start the guest upload session. Please refresh and try again.";
     }
 
+    let successChimeContext = null;
+    function prepareSuccessChime() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!successChimeContext) successChimeContext = new AudioContextClass();
+        if (successChimeContext.state === "suspended") successChimeContext.resume().catch(() => {});
+      } catch (error) {
+        console.warn("Upload success sound is unavailable:", error);
+      }
+    }
+    function playSuccessChime() {
+      try {
+        if (!successChimeContext || successChimeContext.state !== "running") return;
+        const context = successChimeContext;
+        const now = context.currentTime;
+        const master = context.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.16, now + 0.025);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+        master.connect(context.destination);
+        [523.25, 659.25, 783.99].forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          const noteGain = context.createGain();
+          const start = now + index * 0.13;
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, start);
+          noteGain.gain.setValueAtTime(0.0001, start);
+          noteGain.gain.exponentialRampToValueAtTime(0.75, start + 0.025);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+          oscillator.connect(noteGain);
+          noteGain.connect(master);
+          oscillator.start(start);
+          oscillator.stop(start + 0.44);
+        });
+      } catch (error) {
+        console.warn("Upload success sound could not play:", error);
+      }
+    }
     document.getElementById("publicUploadForm").addEventListener("submit", async event => {
       event.preventDefault();
+      prepareSuccessChime();
       if (!guestUser) {
         status.textContent = "Guest upload is not ready. Please refresh this page.";
         return;
@@ -144,6 +184,7 @@
         document.getElementById("publicUploadForm").reset();
         document.querySelector(".upload-card").hidden = true;
         successScreen.classList.remove("is-loading");
+        playSuccessChime();
         document.getElementById("successTitle").textContent = "Upload Successful!";
         document.getElementById("successMessage").textContent = "Your file has been safely added to the school library.";
         window.setTimeout(() => { window.location.href = "./?skipIntro=1"; }, 5000);
