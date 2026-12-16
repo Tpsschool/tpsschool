@@ -12,13 +12,16 @@ if(!apiKey||!url||!service)return Response.json({error:"Storage report is not co
 const verified=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token})});
 if(!verified.ok)return Response.json({error:"Sign in expired."},{status:401,headers:cors});
 const user=(await verified.json()).users?.[0];if(!user||!admins.includes(user.localId))return Response.json({error:"Admin access required."},{status:403,headers:cors});
-let offset=0,usedBytes=0,objectCount=0;
-while(true){
-const response=await fetch(url+"/storage/v1/object/list/school-files",{method:"POST",headers:{"Authorization":"Bearer "+service,"apikey":service,"Content-Type":"application/json"},body:JSON.stringify({prefix:"",limit:1000,offset,sortBy:{column:"name",order:"asc"}})});
-if(!response.ok){console.error("Storage listing failed:",await response.text());return Response.json({error:"Could not read storage usage."},{status:502,headers:cors});}
-const objects=await response.json();if(!Array.isArray(objects))throw new Error("Unexpected storage listing response.");
-for(const object of objects){const size=Number(object.metadata?.size??object.metadata?.contentLength??object.size??0);if(Number.isFinite(size)&&size>0)usedBytes+=size;objectCount++;}
-if(objects.length<1000)break;offset+=objects.length;if(offset>=100000)break;
+let usedBytes=0,objectCount=0;
+for(const prefix of ["","public-uploads"]){
+  let offset=0;
+  while(true){
+    const response=await fetch(url+"/storage/v1/object/list/school-files",{method:"POST",headers:{"Authorization":"Bearer "+service,"apikey":service,"Content-Type":"application/json"},body:JSON.stringify({prefix,limit:1000,offset,sortBy:{column:"name",order:"asc"}})});
+    if(!response.ok){console.error("Storage listing failed:",await response.text());return Response.json({error:"Could not read storage usage."},{status:502,headers:cors});}
+    const objects=await response.json();if(!Array.isArray(objects))throw new Error("Unexpected storage listing response.");
+    for(const object of objects){const size=Number(object.metadata?.size??object.metadata?.contentLength??object.size??0);if(Number.isFinite(size)&&size>0)usedBytes+=size;if(size>0)objectCount++;}
+    if(objects.length<1000)break;offset+=objects.length;if(offset>=100000)break;
+  }
 }
 return Response.json({usedBytes,totalBytes:quota,remainingBytes:Math.max(0,quota-usedBytes),objectCount},{headers:cors});
 }catch(error){console.error("Storage usage error:",error);return Response.json({error:"Unexpected storage report error."},{status:500,headers:cors});}
