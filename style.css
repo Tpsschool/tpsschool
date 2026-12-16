@@ -1135,20 +1135,19 @@ select,
 @media(max-width:680px){.mobile-menu{display:block;flex:0 0 auto}.sidebar.open{left:0}}
 
 
-/* PhonePe-style upload success screen */
+/* Full-screen upload state: spinner while uploading, green tick when complete. */
 .upload-success-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 50% 35%,rgba(30,190,115,.18),transparent 38%),linear-gradient(145deg,#061a18,#071b2b 70%,#081526);animation:uploadSuccessFade .28s ease both}
 .upload-success-screen[hidden]{display:none}
-.upload-success-card{width:min(100%,430px);padding:38px 26px 30px;text-align:center;border:1px solid rgba(104,235,173,.25);border-radius:26px;background:linear-gradient(150deg,rgba(18,57,54,.88),rgba(9,31,43,.94));box-shadow:0 28px 90px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.upload-success-card{width:min(100%,430px);padding:38px 26px 34px;text-align:center;border:1px solid rgba(104,235,173,.25);border-radius:26px;background:linear-gradient(150deg,rgba(18,57,54,.88),rgba(9,31,43,.94));box-shadow:0 28px 90px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .upload-success-check{width:104px;height:104px;margin:0 auto 24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#26d879,#0caa61);box-shadow:0 0 0 10px rgba(40,218,126,.10),0 12px 35px rgba(17,205,111,.3);animation:uploadSuccessPop .55s cubic-bezier(.2,1.5,.4,1) both}
 .upload-success-check svg{width:60px;height:60px;fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:uploadSuccessDraw .55s .25s ease forwards}
 .upload-success-kicker{margin:0 0 8px;color:#76e9ad;font-size:11px;font-weight:800;letter-spacing:.2em}
 .upload-success-card h2{margin:0;color:#f2fff8;font-size:clamp(25px,6vw,32px);letter-spacing:-.7px}
-.upload-success-card>p:not(.upload-success-kicker){margin:11px 0 24px;color:#b5d6c7;font-size:14px;line-height:1.6}
-.upload-success-return{color:#b5d6c7;font-size:12px}.upload-success-return strong{color:#fff;font-variant-numeric:tabular-nums}
-.upload-success-track{height:4px;margin-top:13px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.12)}
-.upload-success-track span{display:block;width:100%;height:100%;transform-origin:left;background:#35dc85;animation:uploadSuccessCountdown 5s linear forwards}
+.upload-success-card>p:not(.upload-success-kicker){margin:11px 0 0;color:#b5d6c7;font-size:14px;line-height:1.6}
+.upload-success-screen.is-loading .upload-success-check{background:transparent;border:7px solid rgba(53,220,133,.18);border-top-color:#35dc85;box-shadow:0 0 0 10px rgba(40,218,126,.07),0 12px 35px rgba(17,205,111,.12);animation:uploadSuccessSpin .9s linear infinite}
+.upload-success-screen.is-loading .upload-success-check svg{display:none}
 @keyframes uploadSuccessFade{from{opacity:0}to{opacity:1}}
 @keyframes uploadSuccessPop{from{transform:scale(.55);opacity:.3}to{transform:scale(1);opacity:1}}
 @keyframes uploadSuccessDraw{to{stroke-dashoffset:0}}
-@keyframes uploadSuccessCountdown{to{transform:scaleX(0)}}
-@media(prefers-reduced-motion:reduce){.upload-success-screen,.upload-success-check,.upload-success-check svg,.upload-success-track span{animation:none}}
+@keyframes uploadSuccessSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.upload-success-screen,.upload-success-check,.upload-success-check svg{animation:none}}
