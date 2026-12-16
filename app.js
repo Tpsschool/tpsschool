@@ -291,6 +291,34 @@ async function uploadOne(file) {
   $("progressBar").style.width = "100%";
   await addDoc(collection(db, "schoolFiles"), { name: safeName, originalName: safeName, storagePath: result.path, downloadURL: result.publicUrl, size: file.size, contentType: file.type || "application/octet-stream", uploadedBy: currentUser.uid, className, subject, createdAt: serverTimestamp() });
 }
+function showUploadSuccess(successCount, failedCount) {
+  const screen = $("uploadSuccessScreen");
+  if (!screen) return;
+  $("uploadSuccessTitle").textContent = failedCount ? "Upload Partially Complete" : "Upload Successful!";
+  $("uploadSuccessMessage").textContent = failedCount
+    ? successCount + " file" + (successCount === 1 ? "" : "s") + " saved successfully. " + failedCount + " could not be uploaded."
+    : successCount + " file" + (successCount === 1 ? "" : "s") + " safely added to the school library.";
+  screen.hidden = false;
+  document.body.classList.add("modal-open");
+  let remaining = 5;
+  $("uploadSuccessCountdown").textContent = remaining;
+  const timer = window.setInterval(() => {
+    remaining -= 1;
+    $("uploadSuccessCountdown").textContent = Math.max(remaining, 0);
+    if (remaining <= 0) {
+      window.clearInterval(timer);
+      screen.hidden = true;
+      document.body.classList.remove("modal-open");
+      closeUploadOptions();
+      selectedLibraryClass = "";
+      selectedLibrarySubject = "";
+      activeFilter = "all";
+      document.querySelectorAll(".nav-item[data-filter]").forEach(item => item.classList.toggle("active", item.dataset.filter === "all"));
+      $("breadcrumbName").textContent = "All files";
+      renderFiles();
+    }
+  }, 1000);
+}
 async function handleFiles(files) {
   if (!files?.length) return;
   if (!currentUser) { toast("Please sign in to upload files."); return; }
@@ -298,17 +326,21 @@ async function handleFiles(files) {
     toast("First add your Firebase configuration in app.js.");
     return;
   }
+  let successCount = 0;
+  let failedCount = 0;
   for (const file of files) {
     try {
       await uploadOne(file);
-      toast(`${file.name} uploaded successfully.`);
+      successCount += 1;
     } catch (error) {
+      failedCount += 1;
       console.error(error);
       toast(error.message || `Could not upload ${file.name}.`);
     }
   }
   $("uploadProgress").hidden = true;
   $("fileInput").value = "";
+  if (successCount) showUploadSuccess(successCount, failedCount);
 }
 function renderNotices() {
   const list = $("noticeList");
