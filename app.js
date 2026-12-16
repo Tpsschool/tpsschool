@@ -309,27 +309,44 @@ function playUploadChime() {
     const now = context.currentTime;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.16, now + 0.025);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+    master.gain.exponentialRampToValueAtTime(0.13, now + 0.018);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.82);
     master.connect(context.destination);
-    [523.25, 659.25, 783.99].forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const noteGain = context.createGain();
-      const start = now + index * 0.13;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, start);
-      noteGain.gain.setValueAtTime(0.0001, start);
-      noteGain.gain.exponentialRampToValueAtTime(0.75, start + 0.025);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
-      oscillator.connect(noteGain);
-      noteGain.connect(master);
-      oscillator.start(start);
-      oscillator.stop(start + 0.44);
+
+    // Original bright, rising success chime with a soft bell-like shimmer.
+    [659.25, 880, 1174.66].forEach((frequency, index) => {
+      const start = now + [0, 0.12, 0.27][index];
+      const duration = index === 2 ? 0.48 : 0.34;
+      const voice = context.createGain();
+      voice.gain.setValueAtTime(0.0001, start);
+      voice.gain.exponentialRampToValueAtTime(index === 2 ? 0.72 : 0.58, start + 0.018);
+      voice.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      voice.connect(master);
+
+      const tone = context.createOscillator();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(frequency, start);
+      tone.connect(voice);
+      tone.start(start);
+      tone.stop(start + duration + 0.02);
+
+      const shimmer = context.createOscillator();
+      const shimmerGain = context.createGain();
+      shimmer.type = "sine";
+      shimmer.frequency.setValueAtTime(frequency * 2, start);
+      shimmerGain.gain.setValueAtTime(0.0001, start);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.10, start + 0.02);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.72);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(master);
+      shimmer.start(start);
+      shimmer.stop(start + duration);
     });
   } catch (error) {
     console.warn("Upload success sound could not play:", error);
   }
 }
+
 function showUploadLoading() {
   const screen = $("uploadSuccessScreen");
   if (!screen) return;
