@@ -824,38 +824,39 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 const brandIntro = $("brandIntro");
 if (brandIntro) {
   const skipIntroAfterUpload = new URLSearchParams(window.location.search).get("skipIntro") === "1";
+  let shouldPlayIntro = false;
   if (skipIntroAfterUpload) {
     brandIntro.remove();
     window.history.replaceState({}, "", window.location.pathname + window.location.hash);
-  }
-  let shouldPlayIntro = !skipIntroAfterUpload;
-  try {
-    shouldPlayIntro = sessionStorage.getItem("tpsschoolIntroPlayed") !== "1";
-    if (shouldPlayIntro) sessionStorage.setItem("tpsschoolIntroPlayed", "1");
-  } catch (error) {
-    console.warn("TPS School intro session state could not be saved:", error);
-  }
-
-  // On Back/Forward navigation or refresh, remove the intro before it can flash.
-  if (!shouldPlayIntro) {
-    brandIntro.remove();
   } else {
-    const introLogo = brandIntro.querySelector("img");
-    let introStarted = false;
-    const showWorkspace = () => {
-      if (introStarted) return;
-      introStarted = true;
-      window.setTimeout(() => {
-        brandIntro.classList.add("is-leaving");
-        window.setTimeout(() => brandIntro.remove(), 650);
-      }, 1800);
-    };
-    if (introLogo && introLogo.complete && introLogo.naturalWidth > 0) showWorkspace();
-    else if (introLogo) {
-      introLogo.addEventListener("load", showWorkspace, { once: true });
-      introLogo.addEventListener("error", showWorkspace, { once: true });
-      window.setTimeout(showWorkspace, 4000);
-    } else showWorkspace();
+    try {
+      shouldPlayIntro = sessionStorage.getItem("tpsschoolIntroPlayed") !== "1";
+      if (shouldPlayIntro) sessionStorage.setItem("tpsschoolIntroPlayed", "1");
+    } catch (error) {
+      console.warn("TPS School intro session state could not be saved:", error);
+      shouldPlayIntro = true;
+    }
+    // On Back/Forward navigation or refresh, remove the intro before it can flash.
+    if (!shouldPlayIntro) {
+      brandIntro.remove();
+    } else {
+      const introLogo = brandIntro.querySelector("img");
+      let introStarted = false;
+      const showWorkspace = () => {
+        if (introStarted) return;
+        introStarted = true;
+        window.setTimeout(() => {
+          brandIntro.classList.add("is-leaving");
+          window.setTimeout(() => brandIntro.remove(), 650);
+        }, 1800);
+      };
+      if (introLogo && introLogo.complete && introLogo.naturalWidth > 0) showWorkspace();
+      else if (introLogo) {
+        introLogo.addEventListener("load", showWorkspace, { once: true });
+        introLogo.addEventListener("error", showWorkspace, { once: true });
+        window.setTimeout(showWorkspace, 4000);
+      } else showWorkspace();
+    }
   }
 }
 
