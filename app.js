@@ -307,15 +307,7 @@ function showUploadSuccess(successCount, failedCount) {
     $("uploadSuccessCountdown").textContent = Math.max(remaining, 0);
     if (remaining <= 0) {
       window.clearInterval(timer);
-      screen.hidden = true;
-      document.body.classList.remove("modal-open");
-      closeUploadOptions();
-      selectedLibraryClass = "";
-      selectedLibrarySubject = "";
-      activeFilter = "all";
-      document.querySelectorAll(".nav-item[data-filter]").forEach(item => item.classList.toggle("active", item.dataset.filter === "all"));
-      $("breadcrumbName").textContent = "All files";
-      renderFiles();
+      window.location.href = "./?skipIntro=1";
     }
   }, 1000);
 }
@@ -815,7 +807,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 // Play the brand intro only once in this browser tab's session.
 const brandIntro = $("brandIntro");
 if (brandIntro) {
-  let shouldPlayIntro = true;
+  const skipIntroAfterUpload = new URLSearchParams(window.location.search).get("skipIntro") === "1";
+  if (skipIntroAfterUpload) {
+    brandIntro.remove();
+    window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+  }
+  let shouldPlayIntro = !skipIntroAfterUpload;
   try {
     shouldPlayIntro = sessionStorage.getItem("tpsschoolIntroPlayed") !== "1";
     if (shouldPlayIntro) sessionStorage.setItem("tpsschoolIntroPlayed", "1");
