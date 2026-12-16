@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#091a30" />
+  <title>Upload to TPS School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;font-family:"DM Sans",sans-serif;color:#eaf7ff;background:radial-gradient(ellipse at 10% 10%,rgba(0,220,255,.18),transparent 35%),linear-gradient(135deg,#050d1b,#091a30 55%,#071426)}
+    .upload-card{width:min(100%,560px);padding:28px;border:1px solid rgba(125,220,255,.34);border-radius:22px;background:linear-gradient(145deg,rgba(30,73,105,.72),rgba(9,27,49,.84));box-shadow:0 24px 70px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(20px)}
+    .eyebrow{margin:0 0 8px;color:#54dff3;font-size:11px;font-weight:800;letter-spacing:.16em}.upload-card h1{margin:0;font-size:clamp(25px,5vw,34px)}.intro{margin:9px 0 24px;color:#b6cada;line-height:1.6;font-size:14px}
+    label{display:block;margin:15px 0 7px;color:#d7e9f4;font-size:13px;font-weight:700}select,input[type=file]{width:100%;min-height:46px;padding:11px;border:1px solid rgba(115,204,237,.32);border-radius:11px;background:rgba(5,20,38,.7);color:#eaf7ff;font:inherit;font-size:14px}
+    input[type=file]{padding:9px}button{width:100%;min-height:48px;margin-top:20px;border:1px solid rgba(127,220,246,.42);border-radius:12px;color:#fff;background:linear-gradient(120deg,#22cbe0,#1689dc);font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    .status{min-height:24px;margin:14px 0 0;color:#a9c6d8;font-size:13px;line-height:1.5}.back{display:inline-block;margin-top:20px;color:#67dff0;text-decoration:none;font-size:13px}.limit{margin:12px 0 0;color:#89a9bd;font-size:11px;line-height:1.5}
+    @media(max-width:480px){body{padding:14px}.upload-card{padding:21px;border-radius:18px}}
+  </style>
+</head>
+<body>
+  <main class="upload-card">
+    <p class="eyebrow">TPS SCHOOL · PUBLIC UPLOAD</p>
+    <h1>Share a school file</h1>
+    <p class="intro">Choose your class and subject, then select the file. You do not need to sign in manually.</p>
+    <form id="publicUploadForm">
+      <label for="className">Choose Class</label>
+      <select id="className" required><option value="">Choose class</option><option>Class 9</option><option>Class 10</option></select>
+      <label for="subject">Choose Subject</label>
+      <select id="subject" required><option value="">Choose subject</option><option>English</option><option>Sanskrit</option><option>Urdu</option><option>Mathematics</option><option>Science</option><option>Social Science</option></select>
+      <label for="file">Choose File</label>
+      <input id="file" type="file" required accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
+      <p class="limit">Maximum 25 MB. Up to 8 public uploads per network in one hour. Upload only school-related files.</p>
+      <button id="uploadButton" type="submit">Upload file</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+    <a class="back" href="./">← Back to TPS School</a>
+  </main>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDWL-pjSpRid_kbafezVpbQfaKrQP1iIw",
+      authDomain: "sunnyclassdrive-58e61.firebaseapp.com",
+      projectId: "sunnyclassdrive-58e61",
+      storageBucket: "sunnyclassdrive-58e61.firebasestorage.app",
+      messagingSenderId: "1063881906992",
+      appId: "1:1063881906992:web:c2bc072c0ea1d7754f06f5"
+    };
+    const supabaseUrl = "https://vwewwowlpaqdtutyniou.supabase.co";
+    const uploadUrl = supabaseUrl + "/functions/v1/public-upload";
+    const allowed = new Set(["pdf","ppt","pptx","doc","docx","xls","xlsx","txt","png","jpg","jpeg","webp"]);
+    const app = initializeApp(firebaseConfig, "TPSGuestUploader");
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const status = document.getElementById("status");
+    const button = document.getElementById("uploadButton");
+
+    let guestUser;
+    try {
+      const credential = await signInAnonymously(auth);
+      guestUser = credential.user;
+    } catch (error) {
+      console.error(error);
+      status.textContent = error.code === "auth/operation-not-allowed"
+        ? "Guest upload needs Anonymous sign-in enabled in Firebase Authentication. Ask the site admin to enable it."
+        : "Could not start the guest upload session. Please refresh and try again.";
+    }
+
+    document.getElementById("publicUploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!guestUser) {
+        status.textContent = "Guest upload is not ready. Please refresh this page.";
+        return;
+      }
+      const className = document.getElementById("className").value;
+      const subject = document.getElementById("subject").value;
+      const file = document.getElementById("file").files?.[0];
+      if (!["Class 9","Class 10"].includes(className) || !["English","Sanskrit","Urdu","Mathematics","Science","Social Science"].includes(subject)) {
+        status.textContent = "Choose a valid class and subject.";
+        return;
+      }
+      if (!file) { status.textContent = "Choose a file first."; return; }
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!allowed.has(ext)) { status.textContent = "That file type is not supported."; return; }
+      if (!file.size || file.size > 25 * 1024 * 1024) { status.textContent = "Choose a non-empty file up to 25 MB."; return; }
+
+      button.disabled = true;
+      button.textContent = "Uploading…";
+      status.textContent = "Preparing secure upload…";
+      try {
+        const token = await guestUser.getIdToken(true);
+        const safeName = file.name.replace(/[^\w.\-() ]/g, "_").slice(0,100);
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": file.type || "application/octet-stream",
+            "X-File-Name": encodeURIComponent(safeName),
+            "X-Class-Name": className,
+            "X-Subject": subject
+          },
+          body: file
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Upload failed.");
+        await addDoc(collection(db, "schoolFiles"), {
+          name: safeName,
+          originalName: safeName,
+          storagePath: result.path,
+          downloadURL: result.publicUrl,
+          size: file.size,
+          contentType: file.type || "application/octet-stream",
+          uploadedBy: guestUser.uid,
+          className,
+          subject,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Uploaded successfully. Thank you for sharing with TPS School!";
+        document.getElementById("publicUploadForm").reset();
+      } catch (error) {
+        console.error(error);
+        status.textContent = error.message || "Could not upload this file.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Upload file";
+      }
+    });
+  </script>
+</body>
+</html>
