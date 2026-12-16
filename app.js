@@ -291,6 +291,45 @@ async function uploadOne(file) {
   $("progressBar").style.width = "100%";
   await addDoc(collection(db, "schoolFiles"), { name: safeName, originalName: safeName, storagePath: result.path, downloadURL: result.publicUrl, size: file.size, contentType: file.type || "application/octet-stream", uploadedBy: currentUser.uid, className, subject, createdAt: serverTimestamp() });
 }
+let uploadChimeContext = null;
+function prepareUploadChime() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!uploadChimeContext) uploadChimeContext = new AudioContextClass();
+    if (uploadChimeContext.state === "suspended") uploadChimeContext.resume().catch(() => {});
+  } catch (error) {
+    console.warn("Upload success sound is unavailable:", error);
+  }
+}
+function playUploadChime() {
+  try {
+    if (!uploadChimeContext || uploadChimeContext.state !== "running") return;
+    const context = uploadChimeContext;
+    const now = context.currentTime;
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.16, now + 0.025);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+    master.connect(context.destination);
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const noteGain = context.createGain();
+      const start = now + index * 0.13;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      noteGain.gain.setValueAtTime(0.0001, start);
+      noteGain.gain.exponentialRampToValueAtTime(0.75, start + 0.025);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+      oscillator.connect(noteGain);
+      noteGain.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + 0.44);
+    });
+  } catch (error) {
+    console.warn("Upload success sound could not play:", error);
+  }
+}
 function showUploadLoading() {
   const screen = $("uploadSuccessScreen");
   if (!screen) return;
@@ -304,6 +343,7 @@ function showUploadSuccess(successCount, failedCount) {
   const screen = $("uploadSuccessScreen");
   if (!screen) return;
   screen.classList.remove("is-loading");
+  playUploadChime();
   $("uploadSuccessTitle").textContent = failedCount ? "Upload Partially Complete" : "Upload Successful!";
   $("uploadSuccessMessage").textContent = failedCount
     ? successCount + " file" + (successCount === 1 ? "" : "s") + " saved successfully. " + failedCount + " could not be uploaded."
@@ -324,6 +364,7 @@ async function handleFiles(files) {
     toast("First add your Firebase configuration in app.js.");
     return;
   }
+  prepareUploadChime();
   showUploadLoading();
   let successCount = 0;
   let failedCount = 0;
