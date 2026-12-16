@@ -365,14 +365,9 @@ function showUploadSuccess(successCount, failedCount) {
   $("uploadSuccessMessage").textContent = failedCount
     ? successCount + " file" + (successCount === 1 ? "" : "s") + " saved successfully. " + failedCount + " could not be uploaded."
     : successCount + " file" + (successCount === 1 ? "" : "s") + " safely added to the school library.";
-  let remaining = 5;
-  const timer = window.setInterval(() => {
-    remaining -= 1;
-    if (remaining <= 0) {
-      window.clearInterval(timer);
-      window.location.href = "./?skipIntro=1";
-    }
-  }, 1000);
+  window.setTimeout(() => {
+    window.location.href = "./?skipIntro=1";
+  }, 2500);
 }
 async function handleFiles(files) {
   if (!files?.length) return;
