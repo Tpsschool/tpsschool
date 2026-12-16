@@ -1,8 +1,10 @@
-const CACHE_NAME = "tpsschool-shell-v15";
+const CACHE_NAME = "tpsschool-shell-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
+  "./performance.css",
+  "./upload.html",
   "./app.js",
   "./theme.js",
   "./manifest.webmanifest",
