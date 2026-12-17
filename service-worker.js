@@ -1,18 +1,9 @@
 const CACHE_NAME = "tpsschool-shell-v24";
 const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./performance.css",
-  "./upload.html",
-  "./app.js",
-  "./assets/Fahhh- sound effect (HD).mp3",
-  "./theme.js",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./sunnyclass-logo.svg",
-  "./privacy-policy.html",
-  "./about.html"
+  "./", "./index.html", "./style.css", "./performance.css", "./upload.html",
+  "./app.js", "./assets/Fahhh- sound effect (HD).mp3", "./theme.js",
+  "./manifest.webmanifest", "./icon.svg", "./sunnyclass-logo.svg",
+  "./privacy-policy.html", "./about.html"
 ];
 
 self.addEventListener("install", event => {
@@ -42,10 +33,11 @@ self.addEventListener("fetch", event => {
   const isStaticAsset = ["style", "script", "image", "font", "manifest", "worker"].includes(request.destination);
 
   if (isStaticAsset) {
-    const updatePromise = fetch(request).then(response => {
+    const updatePromise = fetch(request).then(async response => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, copy);
       }
       return response;
     });
@@ -63,7 +55,7 @@ self.addEventListener("fetch", event => {
     fetch(request).then(response => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
       }
       return response;
     }).catch(async () => {
