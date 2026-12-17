@@ -39,4 +39,14 @@
     if (!button) return;
     applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
   });
+  const soundButton = document.getElementById("siteSoundToggle");
+  if (soundButton) {
+    const siteSound = new Audio("./assets/AUD-20261217-WA0015.mp3");
+    siteSound.preload = "none";
+    soundButton.addEventListener("click", () => {
+      siteSound.pause();
+      siteSound.currentTime = 0;
+      siteSound.play().catch(() => {});
+    });
+  }
 })();
