@@ -1151,3 +1151,17 @@ select,
 @keyframes uploadSuccessDraw{to{stroke-dashoffset:0}}
 @keyframes uploadSuccessSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.upload-success-screen,.upload-success-check,.upload-success-check svg{animation:none}}
+
+/* Small one-shot sound button beside the theme control. */
+.sound-toggle{
+  display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border:1px solid rgba(78,218,249,.58);border-radius:12px;
+  color:#e8fbff;background:linear-gradient(135deg,rgba(38,91,123,.86),rgba(11,37,63,.88));
+  box-shadow:0 8px 25px rgba(0,0,0,.2),0 0 20px rgba(34,211,238,.1),inset 0 1px 0 rgba(255,255,255,.2);
+  font:700 19px/1 "DM Sans",sans-serif;cursor:pointer;
+}
+.sound-toggle:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.24),0 0 22px rgba(34,211,238,.18)}
+.sound-toggle:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+:root[data-theme="light"] .sound-toggle{color:#24506b;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(218,241,249,.88));border-color:rgba(67,145,178,.34);box-shadow:0 8px 22px rgba(42,91,120,.1),inset 0 1px 0 #fff}
+@media(max-width:680px){.sound-toggle{width:34px;height:34px;flex-basis:34px;border-radius:10px}}
+@media(prefers-reduced-motion:reduce){.sound-toggle{transition:none}}
