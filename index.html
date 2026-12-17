@@ -40,6 +40,7 @@
         <div class="side-label">WORKSPACE</div>
         <button class="nav-item active" data-filter="all"><span>▦</span> All files <span class="nav-count" id="allCount">0</span></button>
                 <button class="nav-item" data-filter="FAVOURITES"><span>☆</span> Favourites <span class="nav-count" id="favouriteCount">0</span></button>
+        <button class="nav-item admin-file-manager-nav" id="adminFileManagerNav" type="button" hidden><span>▤</span> File Manager</button>
 
 
         <div class="sidebar-bottom">
@@ -107,6 +108,23 @@
           <article class="stat-card"><div class="stat-icon blue">▦</div><div><p>Total files</p><strong id="totalFiles">—</strong></div><span class="stat-caption">In this workspace</span></article>
           <article class="stat-card"><div class="stat-icon purple">▧</div><div><p>Presentations</p><strong id="totalPpt">—</strong></div><span class="stat-caption">PPT / PPTX</span></article>
           <article class="stat-card"><div class="stat-icon green">▤</div><div><p>Documents</p><strong id="totalDocs">—</strong></div><span class="stat-caption">PDF / DOC / DOCX</span></article>
+        </section>
+
+        <section class="admin-file-manager" id="adminFileManager" hidden>
+          <div class="admin-manager-heading">
+            <div><p class="eyebrow">ADMIN TOOLS</p><h2>File Manager</h2><p>Browse, search and remove uploaded school files.</p></div>
+            <span class="admin-manager-count" id="adminManagerCount">0 files</span>
+          </div>
+          <div class="admin-manager-toolbar">
+            <input id="adminManagerSearch" type="search" placeholder="Search file name…" aria-label="Search uploaded files">
+            <select id="adminManagerClass" aria-label="Filter by class"><option value="">All classes</option><option>Class 9</option><option>Class 10</option></select>
+            <select id="adminManagerSubject" aria-label="Filter by subject"><option value="">All subjects</option><option>English</option><option>Sanskrit</option><option>Urdu</option><option>Mathematics</option><option>Science</option><option>Social Science</option></select>
+          </div>
+          <div class="admin-manager-actions">
+            <label><input type="checkbox" id="adminManagerSelectAll"> Select all visible</label>
+            <button class="admin-manager-delete" id="adminManagerDeleteSelected" type="button" disabled>Delete selected (0)</button>
+          </div>
+          <div class="admin-manager-list" id="adminManagerList"><p class="admin-manager-empty">Loading files…</p></div>
         </section>
 
         <input type="file" id="fileInput" class="native-file-input" aria-label="Select files to upload" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
