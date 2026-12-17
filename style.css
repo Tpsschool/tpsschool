@@ -1182,3 +1182,28 @@ select,
 :root[data-theme="light"] .sound-toggle{color:#315b75;background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(225,242,250,.78));border-color:rgba(74,151,185,.32);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(42,91,120,.1)}
 @media(max-width:680px){.sound-toggle{width:36px;height:36px;flex-basis:36px}}
 @media(prefers-reduced-motion:reduce){.sound-toggle{transition:none}}
+
+/* Admin-only bulk file manager */
+.admin-file-manager{margin:22px 0 34px;padding:24px;border:1px solid rgba(112,211,242,.32);border-radius:20px;background:linear-gradient(145deg,rgba(24,62,91,.72),rgba(7,25,45,.78));box-shadow:0 18px 45px rgba(0,0,0,.2);backdrop-filter:blur(24px)}
+.admin-file-manager[hidden]{display:none}
+.admin-manager-heading,.admin-manager-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-manager-heading h2{margin:3px 0 5px}.admin-manager-heading p:not(.eyebrow){margin:0;color:var(--muted,#9db1c5);font-size:13px}
+.admin-manager-count{white-space:nowrap;padding:7px 11px;border-radius:99px;background:rgba(34,211,238,.12);color:#7ce8f6;font-size:12px;font-weight:700}
+.admin-manager-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 150px 170px;gap:10px;margin:20px 0 13px}
+.admin-manager-toolbar input,.admin-manager-toolbar select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid rgba(115,204,237,.3);border-radius:11px;color:inherit;background:rgba(5,20,38,.68);font:inherit}
+.admin-manager-actions{margin-bottom:12px;color:var(--muted,#a8b8c9);font-size:13px}
+.admin-manager-actions label{display:flex;align-items:center;gap:8px}
+.admin-manager-delete,.admin-manager-single-delete{border:1px solid rgba(248,113,113,.38);border-radius:10px;background:rgba(185,28,28,.16);color:#ffaaaa;font:700 13px inherit;cursor:pointer}
+.admin-manager-delete{padding:10px 14px}.admin-manager-delete:disabled{opacity:.45;cursor:not-allowed}
+.admin-manager-list{display:grid;gap:8px}
+.admin-manager-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid rgba(112,195,226,.2);border-radius:12px;background:rgba(7,27,47,.54)}
+.admin-manager-row input{flex:0 0 auto;width:17px;height:17px;accent-color:#22c5df}
+.admin-manager-file{display:grid;gap:4px;min-width:0;flex:1}
+.admin-manager-file strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.admin-manager-file small{color:var(--muted,#a8b8c9);font-size:11px;line-height:1.45}
+.admin-manager-single-delete{width:34px;height:34px;font-size:22px;flex:0 0 auto}
+.admin-manager-empty{padding:25px;text-align:center;color:var(--muted,#a8b8c9)}
+@media(max-width:680px){.admin-file-manager{padding:16px}.admin-manager-toolbar{grid-template-columns:1fr 1fr}.admin-manager-toolbar input{grid-column:1/-1}.admin-manager-heading{align-items:flex-start}.admin-manager-count{font-size:10px}.admin-manager-actions{align-items:flex-start;flex-direction:column}.admin-manager-delete{width:100%}}
+:root[data-theme="light"] .admin-file-manager{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(224,242,250,.84));border-color:rgba(74,151,185,.3);box-shadow:0 18px 42px rgba(42,91,120,.1)}
+:root[data-theme="light"] .admin-manager-row{background:rgba(255,255,255,.72);border-color:rgba(74,151,185,.24)}
+:root[data-theme="light"] .admin-manager-toolbar input,:root[data-theme="light"] .admin-manager-toolbar select{background:rgba(255,255,255,.82);color:#20364b;border-color:rgba(79,148,178,.32)}
