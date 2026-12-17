@@ -195,6 +195,64 @@ function renderFolderBrowser() {
   if (filesSection) filesSection.hidden = !selectedLibrarySubject && !searchActive && activeFilter === "all";
 }
 
+
+let adminManagerMode = false;
+function renderAdminFileManager() {
+  const section = $("adminFileManager");
+  if (!section || !isAdmin()) return;
+  const search = ($("adminManagerSearch")?.value || "").trim().toLowerCase();
+  const classFilter = $("adminManagerClass")?.value || "";
+  const subjectFilter = $("adminManagerSubject")?.value || "";
+  const visible = allFiles.filter(file =>
+    (!search || String(file.name || "").toLowerCase().includes(search) || String(file.originalName || "").toLowerCase().includes(search)) &&
+    (!classFilter || file.className === classFilter) &&
+    (!subjectFilter || file.subject === subjectFilter)
+  ).sort((a,b) => {
+    const at = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || 0).getTime();
+    const bt = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || 0).getTime();
+    return bt-at;
+  });
+  $("adminManagerCount").textContent = visible.length + " of " + allFiles.length + " files";
+  const selected = new Set([...document.querySelectorAll("[data-manager-select]:checked")].map(input => input.value));
+  const list = $("adminManagerList");
+  if (!visible.length) {
+    list.innerHTML = '<p class="admin-manager-empty">No files match these filters.</p>';
+  } else {
+    list.innerHTML = visible.map(file => {
+      const checked = selected.has(file.id) ? "checked" : "";
+      return `<article class="admin-manager-row">
+        <input type="checkbox" data-manager-select value="${safeText(file.id)}" aria-label="Select ${safeText(file.name)}" ${checked}>
+        <div class="admin-manager-file"><strong title="${safeText(file.name)}">${safeText(file.name)}</strong><small>${safeText(file.className || "Unsorted")} · ${safeText(file.subject || "No subject")} · ${formatSize(file.size)} · ${formatDate(file.createdAt)}</small></div>
+        <button type="button" class="admin-manager-single-delete" data-manager-delete="${safeText(file.id)}" aria-label="Delete ${safeText(file.name)}" title="Delete file">×</button>
+      </article>`;
+    }).join("");
+  }
+  const selectedCount = document.querySelectorAll("[data-manager-select]:checked").length;
+  $("adminManagerDeleteSelected").disabled = selectedCount === 0;
+  $("adminManagerDeleteSelected").textContent = "Delete selected (" + selectedCount + ")";
+  const selectAll = $("adminManagerSelectAll");
+  if (selectAll) {
+    selectAll.checked = visible.length > 0 && visible.every(file => selected.has(file.id));
+    selectAll.indeterminate = selected.size > 0 && !selectAll.checked;
+  }
+}
+async function deleteAdminManagedFile(file) {
+  if (!isAdmin() || !currentUser) throw new Error("Admin access required.");
+  const token = await currentUser.getIdToken();
+  const response = await fetch(EDGE_DELETE_URL, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ fileId: file.id })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = [result.error, result.storageStatus ? "Storage status: " + result.storageStatus : "", result.storageError || ""].filter(Boolean).join(" — ");
+    throw new Error(detail || "Could not delete file from storage.");
+  }
+  await deleteDoc(doc(db, "schoolFiles", file.id));
+  favouriteIds.delete(file.id);
+}
+
 function renderFiles() {
   renderFolderBrowser();
   const search = $("searchInput").value.trim().toLowerCase();
@@ -502,6 +560,8 @@ function connectFirebase() {
       currentUser = user;
       const adminUser = isAdmin(user);
       $("postNoticeBtn").hidden = !adminUser;
+      $("adminFileManagerNav").hidden = !adminUser;
+      if (!adminUser) { adminManagerMode = false; $("adminFileManager").hidden = true; }
       const panel = $("authPanel");
       if (user) {
         panel.innerHTML = '<div class="auth-status">Signed in as <strong>' + safeText(user.displayName || user.email || "Google user") + '</strong><button class="auth-action" id="signOutBtn">Sign out</button></div>';
@@ -526,6 +586,7 @@ function connectFirebase() {
     onSnapshot(filesQuery, snapshot => {
       allFiles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       renderFiles();
+      renderAdminFileManager();
     }, error => {
       console.error(error);
       fileList.innerHTML = `<div class="empty-state"><div>⚠</div><h3>Could not load files</h3><p>Check Firestore rules and internet connection.</p></div>`;
@@ -656,11 +717,80 @@ document.querySelectorAll(".nav-item[data-filter]").forEach(button => button.add
   selectedLibraryClass = "";
   selectedLibrarySubject = "";
   $("searchInput").value = "";
+  adminManagerMode = false;
+  $("adminFileManager").hidden = true;
+  $("folderBrowser").hidden = false;
+  $("official-datesheet").hidden = false;
   $("breadcrumbName").textContent = activeFilter === "FAVOURITES" ? "Favourites" : "All files";
   renderFiles();
   $("sidebar").classList.remove("open");
   $("mobileMenuBtn")?.setAttribute("aria-expanded", "false");
 }));
+
+const adminManagerNav = $("adminFileManagerNav");
+if (adminManagerNav) {
+  adminManagerNav.addEventListener("click", () => {
+    if (!isAdmin()) return toast("Admin access required.");
+    adminManagerMode = true;
+    $("adminFileManager").hidden = false;
+    $("folderBrowser").hidden = true;
+    $("filesSection").hidden = true;
+    $("official-datesheet").hidden = true;
+    document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === adminManagerNav));
+    $("breadcrumbName").textContent = "File Manager";
+    renderAdminFileManager();
+    $("sidebar").classList.remove("open");
+    $("mobileMenuBtn")?.setAttribute("aria-expanded", "false");
+  });
+}
+["adminManagerSearch","adminManagerClass","adminManagerSubject"].forEach(id => {
+  $(id)?.addEventListener("input", renderAdminFileManager);
+  $(id)?.addEventListener("change", renderAdminFileManager);
+});
+$("adminManagerList")?.addEventListener("change", event => {
+  if (event.target.matches("[data-manager-select]")) renderAdminFileManager();
+});
+$("adminManagerSelectAll")?.addEventListener("change", event => {
+  document.querySelectorAll("[data-manager-select]").forEach(input => { input.checked = event.target.checked; });
+  renderAdminFileManager();
+});
+$("adminManagerList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-manager-delete]");
+  if (!button) return;
+  const file = allFiles.find(item => item.id === button.dataset.managerDelete);
+  if (!file || !isAdmin()) return toast("Admin access required.");
+  if (!window.confirm('Permanently delete "' + file.name + '"?')) return;
+  button.disabled = true;
+  try {
+    await deleteAdminManagedFile(file);
+    toast("File deleted.");
+    renderAdminFileManager();
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Could not delete file.");
+    button.disabled = false;
+  }
+});
+$("adminManagerDeleteSelected")?.addEventListener("click", async () => {
+  if (!isAdmin() || !currentUser) return toast("Admin access required.");
+  const ids = [...document.querySelectorAll("[data-manager-select]:checked")].map(input => input.value);
+  const files = ids.map(id => allFiles.find(file => file.id === id)).filter(Boolean);
+  if (!files.length) return;
+  if (!window.confirm("Permanently delete " + files.length + " selected file(s)? This cannot be undone.")) return;
+  const button = $("adminManagerDeleteSelected");
+  button.disabled = true;
+  button.textContent = "Deleting…";
+  let deleted = 0, failed = 0;
+  for (const file of files) {
+    try { await deleteAdminManagedFile(file); deleted++; }
+    catch (error) { console.error("Bulk delete failed:", file.name, error); failed++; }
+  }
+  try { localStorage.setItem("scd-favourites", JSON.stringify([...favouriteIds])); } catch (_) {}
+  toast(deleted + " deleted" + (failed ? " · " + failed + " failed" : ""));
+  renderAdminFileManager();
+  renderFiles();
+});
+
 const mobileMenuButton = $("mobileMenuBtn");
 if (mobileMenuButton) {
   mobileMenuButton.addEventListener("click", () => {
