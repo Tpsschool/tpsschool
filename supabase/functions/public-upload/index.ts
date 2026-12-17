@@ -19,8 +19,8 @@ if(!classes.has(className)||!subjects.has(subject))return Response.json({error:"
 const name=decodeURIComponent(req.headers.get("X-File-Name")||"school-file").replace(/[^\w.() -]/g,"_").slice(0,100);
 const ext=(name.split(".").pop()||"").toLowerCase(),type=(req.headers.get("Content-Type")||"application/octet-stream").split(";")[0].trim().toLowerCase();
 if(!extensions.has(ext)||!types.has(type))return Response.json({error:"This file type is not supported."},{status:415,headers:cors});
-const length=Number(req.headers.get("Content-Length")||0);if(length>25*1024*1024)return Response.json({error:"File must be 25 MB or smaller."},{status:413,headers:cors});
-const bytes=await req.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>25*1024*1024)return Response.json({error:"File must be non-empty and 25 MB or smaller."},{status:413,headers:cors});
+const length=Number(req.headers.get("Content-Length")||0);if(length>50*1024*1024)return Response.json({error:"File must be 50 MB or smaller."},{status:413,headers:cors});
+const bytes=await req.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>50*1024*1024)return Response.json({error:"File must be non-empty and 50 MB or smaller."},{status:413,headers:cors});
 const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
 const ipHash=await sha256(ip+":"+(Deno.env.get("PUBLIC_UPLOAD_RATE_SALT")||apiKey));
 const limited=await fetch(url+"/rest/v1/rpc/consume_public_upload_slot",{method:"POST",headers:{"Authorization":"Bearer "+service,"apikey":service,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash})});
