@@ -8,6 +8,8 @@
     -webkit-backdrop-filter:blur(10px) saturate(125%);
     backdrop-filter:blur(10px) saturate(125%);
   }
+  :root[data-theme="light"] .sidebar,
+  :root[data-theme="light"] .topbar,
   :root[data-theme="light"] .storage-card,
   :root[data-theme="light"] .stat-card,
   :root[data-theme="light"] .notice-board,
@@ -17,7 +19,18 @@
   :root[data-theme="light"] .file-list:not(.grid-view) .file-row,
   :root[data-theme="light"] .file-list.grid-view .file-row,
   :root[data-theme="light"] .notice-card,
-  :root[data-theme="light"] .board-countdown{
+  :root[data-theme="light"] .board-countdown,
+  :root[data-theme="light"] .preview-dialog,
+  :root[data-theme="light"] .notice-form-dialog,
+  :root[data-theme="light"] .upload-options-dialog,
+  :root[data-theme="light"] .secondary-btn,
+  :root[data-theme="light"] .theme-toggle,
+  :root[data-theme="light"] .view-toggle,
+  :root[data-theme="light"] .row-action,
+  :root[data-theme="light"] .download-btn,
+  :root[data-theme="light"] .install-btn,
+  :root[data-theme="light"] .footer-contact,
+  :root[data-theme="light"] .sound-toggle{
     -webkit-backdrop-filter:blur(10px) saturate(125%);
     backdrop-filter:blur(10px) saturate(125%);
   }
