@@ -18,7 +18,7 @@ const firebaseConfig = {
   measurementId: "G-KBMG45J2LS"
 };
 
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([
   "pdf","ppt","pptx","doc","docx","xls","xlsx","txt","png","jpg","jpeg","webp"
 ]);
@@ -270,7 +270,7 @@ async function uploadOne(file) {
   if (!currentUser) throw new Error("Please sign in before uploading.");
   const ext = extension(file.name);
   if (!ALLOWED_EXTENSIONS.has(ext)) throw new Error(file.name + ": file type not supported.");
-  if (file.size > MAX_FILE_SIZE) throw new Error(file.name + ": larger than 25 MB.");
+  if (file.size > MAX_FILE_SIZE) throw new Error(file.name + ": larger than 50 MB.");
   if (!file.size) throw new Error(file.name + ": empty files cannot be uploaded.");
   const safeName = file.name.replace(/[^\w.\-() ]/g, "_").slice(0, 100);
   const token = await currentUser.getIdToken();
