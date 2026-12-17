@@ -1207,3 +1207,101 @@ select,
 :root[data-theme="light"] .admin-file-manager{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(224,242,250,.84));border-color:rgba(74,151,185,.3);box-shadow:0 18px 42px rgba(42,91,120,.1)}
 :root[data-theme="light"] .admin-manager-row{background:rgba(255,255,255,.72);border-color:rgba(74,151,185,.24)}
 :root[data-theme="light"] .admin-manager-toolbar input,:root[data-theme="light"] .admin-manager-toolbar select{background:rgba(255,255,255,.82);color:#20364b;border-color:rgba(79,148,178,.32)}
+
+/* TPS School File Manager — matching glass file cards */
+.admin-manager-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.admin-manager-card{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-width:0;
+  padding:17px;
+  border:1px solid var(--glass-edge,rgba(125,220,255,.3));
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(24,48,75,.82),rgba(9,25,44,.78));
+  box-shadow:0 14px 34px rgba(0,5,16,.2),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(18px);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.admin-manager-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(85,205,242,.62);
+  box-shadow:0 18px 38px rgba(0,5,16,.25),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.admin-manager-card-top{display:flex;align-items:center;gap:10px}
+.admin-manager-card-top input{width:17px;height:17px;accent-color:#22c5df;cursor:pointer}
+.admin-manager-file-icon{
+  display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;
+  border-radius:12px;font-size:11px;font-weight:800;letter-spacing:.3px;
+  background:rgba(77,156,255,.16);color:#91caff;border:1px solid rgba(77,156,255,.22)
+}
+.admin-manager-file-icon.pdf{background:rgba(244,83,105,.15);color:#ff9aa7;border-color:rgba(244,83,105,.25)}
+.admin-manager-file-icon.ppt{background:rgba(245,158,11,.14);color:#ffc477;border-color:rgba(245,158,11,.24)}
+.admin-manager-file-icon.image{background:rgba(52,211,153,.13);color:#7ce5bd;border-color:rgba(52,211,153,.22)}
+.admin-manager-file-icon.doc{background:rgba(77,156,255,.16);color:#91caff}
+.admin-manager-type{
+  margin-left:auto;padding:5px 8px;border-radius:7px;
+  background:rgba(105,180,220,.12);border:1px solid rgba(125,205,235,.2);
+  color:#a9d8ef;font-size:9px;font-weight:800;letter-spacing:.7px
+}
+.admin-manager-card .admin-manager-file{display:grid;gap:6px;min-width:0}
+.admin-manager-card .admin-manager-file strong{
+  display:block;white-space:normal;overflow-wrap:anywhere;
+  color:var(--text,#edf3ff);font-size:14px;line-height:1.45
+}
+.admin-manager-card .admin-manager-file small{
+  color:var(--muted,#9db1c5);font-size:11px;line-height:1.5
+}
+.admin-manager-card-meta{
+  display:flex;flex-wrap:wrap;gap:7px;
+  color:var(--muted,#9db1c5);font-size:10px
+}
+.admin-manager-card-meta span{
+  padding:6px 8px;border-radius:8px;
+  background:rgba(111,159,194,.1);border:1px solid rgba(125,190,220,.13)
+}
+.admin-manager-card-actions{
+  display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:3px
+}
+.admin-manager-preview,.admin-manager-open{
+  min-height:38px;padding:9px 12px;border-radius:10px;
+  font:700 11px "DM Sans",sans-serif;cursor:pointer;transition:.18s
+}
+.admin-manager-preview{
+  flex:1;border:1px solid rgba(119,194,225,.28);
+  background:rgba(103,151,190,.13);color:var(--text,#edf3ff)
+}
+.admin-manager-open{
+  flex:1;border:1px solid rgba(60,174,235,.35);
+  background:linear-gradient(110deg,#4fa8ff,#2878e7);color:#fff;
+  box-shadow:0 7px 18px rgba(40,120,231,.2)
+}
+.admin-manager-preview:hover,.admin-manager-open:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.admin-manager-single-delete{
+  width:38px;height:38px;flex:0 0 38px;border-radius:10px;
+  font-size:21px;cursor:pointer
+}
+:root[data-theme="light"] .admin-manager-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(226,242,250,.88));
+  border-color:rgba(74,151,185,.28);
+  box-shadow:0 14px 30px rgba(42,91,120,.1),inset 0 1px 0 #fff
+}
+:root[data-theme="light"] .admin-manager-card .admin-manager-file strong{color:#20364b}
+:root[data-theme="light"] .admin-manager-card .admin-manager-file small,
+:root[data-theme="light"] .admin-manager-card-meta{color:#60788c}
+:root[data-theme="light"] .admin-manager-preview{
+  color:#25465d;background:rgba(91,153,187,.1);border-color:rgba(74,151,185,.25)
+}
+:root[data-theme="light"] .admin-manager-card-meta span{background:rgba(91,153,187,.09);border-color:rgba(74,151,185,.16)}
+@media(max-width:680px){
+  .admin-manager-list{grid-template-columns:1fr;gap:11px}
+  .admin-manager-card{padding:15px;border-radius:15px}
+  .admin-manager-card-actions{gap:7px}
+  .admin-manager-preview,.admin-manager-open{padding:9px 8px;font-size:10px}
+}
+
