@@ -223,6 +223,7 @@ function renderAdminFileManager() {
       return `<article class="admin-manager-row">
         <input type="checkbox" data-manager-select value="${safeText(file.id)}" aria-label="Select ${safeText(file.name)}" ${checked}>
         <div class="admin-manager-file"><strong title="${safeText(file.name)}">${safeText(file.name)}</strong><small>${safeText(file.className || "Unsorted")} · ${safeText(file.subject || "No subject")} · ${formatSize(file.size)} · ${formatDate(file.createdAt)}</small></div>
+        <button type="button" class="admin-manager-open" data-manager-open="${safeText(file.id)}" aria-label="Open ${safeText(file.name)}">Open file ↗</button>
         <button type="button" class="admin-manager-single-delete" data-manager-delete="${safeText(file.id)}" aria-label="Delete ${safeText(file.name)}" title="Delete file">×</button>
       </article>`;
     }).join("");
@@ -755,6 +756,15 @@ $("adminManagerSelectAll")?.addEventListener("change", event => {
   renderAdminFileManager();
 });
 $("adminManagerList")?.addEventListener("click", async event => {
+  const openButton = event.target.closest("[data-manager-open]");
+  if (openButton) {
+    const file = allFiles.find(item => item.id === openButton.dataset.managerOpen);
+    if (!file || !isAdmin()) return toast("Admin access required.");
+    if (!file.downloadURL) return toast("This file has no available download link.");
+    const opened = window.open(file.downloadURL, "_blank", "noopener,noreferrer");
+    if (!opened) toast("Allow pop-ups to open this file.");
+    return;
+  }
   const button = event.target.closest("[data-manager-delete]");
   if (!button) return;
   const file = allFiles.find(item => item.id === button.dataset.managerDelete);
