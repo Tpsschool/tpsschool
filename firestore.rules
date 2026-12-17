@@ -16,7 +16,7 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.size is int
         && request.resource.data.size > 0
-        && request.resource.data.size <= 25 * 1024 * 1024
+        && request.resource.data.size <= 50 * 1024 * 1024
         && request.resource.data.downloadURL is string
         && request.resource.data.storagePath is string
         && request.resource.data.className in ['Class 9', 'Class 10']
