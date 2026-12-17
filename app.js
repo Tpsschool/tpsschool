@@ -291,7 +291,7 @@ async function uploadOne(file) {
   $("progressBar").style.width = "100%";
   await addDoc(collection(db, "schoolFiles"), { name: safeName, originalName: safeName, storagePath: result.path, downloadURL: result.publicUrl, size: file.size, contentType: file.type || "application/octet-stream", uploadedBy: currentUser.uid, className, subject, createdAt: serverTimestamp() });
 }
-const uploadSuccessAudio = new Audio("./assets/phonepe-success.mp3");
+const uploadSuccessAudio = new Audio("./assets/Fahhh- sound effect (HD).mp3");
 uploadSuccessAudio.preload = "auto";
 function prepareUploadChime() { uploadSuccessAudio.load(); }
 function playUploadChime() {
