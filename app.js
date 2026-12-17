@@ -220,11 +220,22 @@ function renderAdminFileManager() {
   } else {
     list.innerHTML = visible.map(file => {
       const checked = selected.has(file.id) ? "checked" : "";
-      return `<article class="admin-manager-row">
-        <input type="checkbox" data-manager-select value="${safeText(file.id)}" aria-label="Select ${safeText(file.name)}" ${checked}>
-        <div class="admin-manager-file"><strong title="${safeText(file.name)}">${safeText(file.name)}</strong><small>${safeText(file.className || "Unsorted")} · ${safeText(file.subject || "No subject")} · ${formatSize(file.size)} · ${formatDate(file.createdAt)}</small></div>
-        <button type="button" class="admin-manager-open" data-manager-open="${safeText(file.id)}" aria-label="Open ${safeText(file.name)}">Open file ↗</button>
-        <button type="button" class="admin-manager-single-delete" data-manager-delete="${safeText(file.id)}" aria-label="Delete ${safeText(file.name)}" title="Delete file">×</button>
+      const type = category(file);
+      const typeLabel = type === "IMAGE" ? "IMAGE" : type;
+      const fileIcon = type === "PDF" ? "PDF" : type === "PPT" ? "PPT" : type === "IMAGE" ? "IMG" : type === "DOC" ? "DOC" : "FILE";
+      return `<article class="admin-manager-card">
+        <div class="admin-manager-card-top">
+          <input type="checkbox" data-manager-select value="${safeText(file.id)}" aria-label="Select ${safeText(file.name)}" ${checked}>
+          <span class="admin-manager-file-icon ${type.toLowerCase()}">${fileIcon}</span>
+          <span class="admin-manager-type">${typeLabel}</span>
+        </div>
+        <div class="admin-manager-file"><strong title="${safeText(file.name)}">${safeText(file.name)}</strong><small>${safeText(file.className || "Unsorted")} · ${safeText(file.subject || "No subject")}</small></div>
+        <div class="admin-manager-card-meta"><span>${formatSize(file.size)}</span><span>Uploaded ${formatDate(file.createdAt)}</span></div>
+        <div class="admin-manager-card-actions">
+          <button type="button" class="admin-manager-preview" data-manager-preview="${safeText(file.id)}">Preview here</button>
+          <button type="button" class="admin-manager-open" data-manager-open="${safeText(file.id)}">Open file ↗</button>
+          <button type="button" class="admin-manager-single-delete" data-manager-delete="${safeText(file.id)}" aria-label="Delete ${safeText(file.name)}" title="Delete file">×</button>
+        </div>
       </article>`;
     }).join("");
   }
@@ -756,6 +767,13 @@ $("adminManagerSelectAll")?.addEventListener("change", event => {
   renderAdminFileManager();
 });
 $("adminManagerList")?.addEventListener("click", async event => {
+  const previewButton = event.target.closest("[data-manager-preview]");
+  if (previewButton) {
+    const file = allFiles.find(item => item.id === previewButton.dataset.managerPreview);
+    if (!file || !isAdmin()) return toast("Admin access required.");
+    openPreview(file);
+    return;
+  }
   const openButton = event.target.closest("[data-manager-open]");
   if (openButton) {
     const file = allFiles.find(item => item.id === openButton.dataset.managerOpen);
