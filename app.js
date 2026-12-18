@@ -123,7 +123,68 @@ function toggleFavourite(id) {
   catch (_) { toast("Could not save favourites on this device."); }
   renderFiles();
 }
-function openPreview(file) {
+let pdfJsPromise = null;
+let activePdfTask = null;
+let activePdfDocument = null;
+let activePdfRenderTask = null;
+let activePdfPage = 1;
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfJsPromise) return pdfJsPromise;
+  pdfJsPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.async = true;
+    script.onload = () => {
+      if (!window.pdfjsLib) return reject(new Error("PDF viewer library did not initialise."));
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      resolve(window.pdfjsLib);
+    };
+    script.onerror = () => reject(new Error("Could not load the PDF viewer. Check the internet connection and try again."));
+    document.head.appendChild(script);
+  });
+  return pdfJsPromise;
+}
+
+async function renderActivePdfPage() {
+  if (!activePdfDocument) return;
+  const body = $("previewBody");
+  const canvas = body.querySelector("canvas");
+  const status = body.querySelector("[data-pdf-status]");
+  const pageLabel = body.querySelector("[data-pdf-page]");
+  const previous = body.querySelector("[data-pdf-prev]");
+  const next = body.querySelector("[data-pdf-next]");
+  if (!canvas) return;
+  if (activePdfRenderTask) {
+    try { activePdfRenderTask.cancel(); } catch (_) {}
+    activePdfRenderTask = null;
+  }
+  try {
+    const page = await activePdfDocument.getPage(activePdfPage);
+    const base = page.getViewport({scale:1});
+    const maxWidth = Math.max(260, Math.min(body.clientWidth - 24, 1000));
+    const scale = Math.min(1.5, maxWidth / base.width);
+    const viewport = page.getViewport({scale});
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(viewport.width * ratio);
+    canvas.height = Math.floor(viewport.height * ratio);
+    canvas.style.width = Math.floor(viewport.width) + "px";
+    canvas.style.height = Math.floor(viewport.height) + "px";
+    const context = canvas.getContext("2d", {alpha:false});
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    activePdfRenderTask = page.render({canvasContext:context, viewport});
+    await activePdfRenderTask.promise;
+    if (status) status.textContent = "Page " + activePdfPage + " of " + activePdfDocument.numPages;
+    if (pageLabel) pageLabel.textContent = activePdfPage + " / " + activePdfDocument.numPages;
+    if (previous) previous.disabled = activePdfPage <= 1;
+    if (next) next.disabled = activePdfPage >= activePdfDocument.numPages;
+  } catch (error) {
+    if (error?.name !== "RenderingCancelledException") console.error("PDF page render:", error);
+  }
+}
+
+async function openPreview(file) {
   const modal = $("previewModal");
   const body = $("previewBody");
   const title = $("previewTitle");
@@ -135,13 +196,27 @@ function openPreview(file) {
   open.href = url;
   download.href = url;
   body.innerHTML = "";
+  if (activePdfTask) { try { await activePdfTask.destroy(); } catch (_) {} }
+  activePdfTask = null;
+  activePdfDocument = null;
+  activePdfRenderTask = null;
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
   if (type === "PDF") {
-    const frame = document.createElement("iframe");
-    frame.loading = "lazy";
-    frame.src = url;
-    frame.title = "PDF preview";
-    frame.className = "preview-frame";
-    body.appendChild(frame);
+    body.innerHTML = '<div class="pdf-viewer"><div class="pdf-viewer-toolbar"><button type="button" data-pdf-prev disabled>‹</button><span data-pdf-page>Loading PDF…</span><button type="button" data-pdf-next disabled>›</button></div><p class="pdf-viewer-status" data-pdf-status>Preparing document…</p><canvas aria-label="PDF page preview"></canvas></div>';
+    body.querySelector("[data-pdf-prev]").addEventListener("click", async () => { if (activePdfPage > 1) { activePdfPage--; await renderActivePdfPage(); } });
+    body.querySelector("[data-pdf-next]").addEventListener("click", async () => { if (activePdfDocument && activePdfPage < activePdfDocument.numPages) { activePdfPage++; await renderActivePdfPage(); } });
+    try {
+      const pdfjs = await loadPdfJs();
+      activePdfPage = 1;
+      activePdfTask = pdfjs.getDocument({url, withCredentials:false});
+      activePdfDocument = await activePdfTask.promise;
+      if (modal.hidden) return;
+      await renderActivePdfPage();
+    } catch (error) {
+      console.error("PDF preview failed:", error);
+      body.innerHTML = '<div class="preview-unavailable"><strong>PDF preview could not be loaded.</strong><p>Use “Open in new tab” or “Download file”. If those also fail, the file link or storage response needs checking.</p></div>';
+    }
   } else if (type === "IMAGE") {
     const image = document.createElement("img");
     image.loading = "lazy";
@@ -156,12 +231,15 @@ function openPreview(file) {
     message.innerHTML = "<strong>Preview isn't available for this file type.</strong><p>You can open it in a new tab or download it.</p>";
     body.appendChild(message);
   }
-  modal.hidden = false;
-  document.body.classList.add("modal-open");
 }
 function closePreview() {
   $("previewModal").hidden = true;
   $("previewBody").innerHTML = "";
+  if (activePdfRenderTask) { try { activePdfRenderTask.cancel(); } catch (_) {} }
+  if (activePdfTask) { try { activePdfTask.destroy(); } catch (_) {} }
+  activePdfTask = null;
+  activePdfDocument = null;
+  activePdfRenderTask = null;
   document.body.classList.remove("modal-open");
 }
 function renderFolderBrowser() {
