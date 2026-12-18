@@ -1305,3 +1305,13 @@ select,
   .admin-manager-preview,.admin-manager-open{padding:9px 8px;font-size:10px}
 }
 
+
+
+/* Lightweight canvas-based PDF viewer for browsers without native iframe PDF support. */
+.pdf-viewer{width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;box-sizing:border-box}
+.pdf-viewer-toolbar{width:100%;display:flex;align-items:center;justify-content:center;gap:18px;position:sticky;top:0;padding:7px;background:#111e31;z-index:2}
+.pdf-viewer-toolbar button{min-width:38px;height:34px;border:1px solid #35506e;border-radius:8px;background:#1a304a;color:#eaf4ff;font-size:22px;cursor:pointer}
+.pdf-viewer-toolbar button:disabled{opacity:.35;cursor:default}
+.pdf-viewer-toolbar span,.pdf-viewer-status{color:#a9bfd9;font-size:11px}
+.pdf-viewer-status{margin:0}
+.pdf-viewer canvas{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px #0005}
