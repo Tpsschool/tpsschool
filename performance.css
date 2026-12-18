@@ -40,3 +40,46 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Smart Board / large touch-screen mode: keep the glass colours, skip costly blur. */
+@media (min-width: 761px) and (pointer: coarse) {
+  html, body { background-attachment: scroll !important; }
+  .sidebar, .topbar, .storage-card, .stat-card, .notice-board,
+  .folder-browser, .global-search-bar, .file-list-wrap,
+  .file-list:not(.grid-view) .file-row, .file-list.grid-view .file-row,
+  .notice-card, .board-countdown, .preview-dialog, .notice-form-dialog,
+  .upload-options-dialog, #uploadOptionsModal .upload-options-body > label,
+  #uploadOptionsModal .upload-options-body select#uploadClass,
+  #uploadOptionsModal .upload-options-body select#uploadSubject,
+  .admin-file-manager, .admin-manager-card, .primary-btn, .secondary-btn,
+  .theme-toggle, .view-toggle, .row-action, .download-btn, .install-btn,
+  .footer-contact, .auth-action, .sound-toggle, .upload-success-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .sidebar, .storage-card, .stat-card, .notice-board, .folder-browser,
+  .global-search-bar, .file-list-wrap, .file-row, .notice-card,
+  .board-countdown, .preview-dialog, .notice-form-dialog,
+  .upload-options-dialog, .admin-file-manager, .admin-manager-card {
+    box-shadow: 0 6px 18px rgba(0,0,0,.14) !important;
+  }
+  .stat-card, .folder-card, .primary-btn, .secondary-btn, .theme-toggle,
+  .row-action, .download-btn, .view-toggle, .admin-manager-card,
+  .admin-manager-preview, .admin-manager-open, .sound-toggle {
+    transition: none !important;
+  }
+  .stat-card:hover, .folder-card:hover, .primary-btn:hover,
+  .secondary-btn:hover, .theme-toggle:hover, .row-action:hover,
+  .download-btn:hover, .view-toggle:hover, .admin-manager-card:hover,
+  .sound-toggle:hover {
+    transform: none !important;
+  }
+}
+
+/* Respect devices that explicitly request reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
