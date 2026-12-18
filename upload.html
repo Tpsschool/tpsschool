@@ -39,8 +39,8 @@
       <label for="subject">Choose Subject</label>
       <select id="subject" required><option value="">Choose subject</option><option>English</option><option>Sanskrit</option><option>Urdu</option><option>Mathematics</option><option>Science</option><option>Social Science</option></select>
       <label for="file">Choose File</label>
-      <input id="file" type="file" required accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
-      <p class="limit">Maximum 50 MB. Up to 8 public uploads per network in one hour. Upload only school-related files.</p>
+      <input id="file" type="file" required multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" />
+      <p class="limit">Maximum 50 MB per file. Select multiple files together. Up to 8 public uploads per network in one hour; each file counts separately.</p>
       <button id="uploadButton" type="submit">Upload file</button>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
@@ -109,69 +109,106 @@
       }
       const className = document.getElementById("className").value;
       const subject = document.getElementById("subject").value;
-      const file = document.getElementById("file").files?.[0];
+      const files = Array.from(document.getElementById("file").files || []);
       if (!["Class 9","Class 10"].includes(className) || !["English","Sanskrit","Urdu","Mathematics","Science","Social Science"].includes(subject)) {
         status.textContent = "Choose a valid class and subject.";
         return;
       }
-      if (!file) { status.textContent = "Choose a file first."; return; }
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (!allowed.has(ext)) { status.textContent = "That file type is not supported."; return; }
-      if (!file.size || file.size > 50 * 1024 * 1024) { status.textContent = "Choose a non-empty file up to 50 MB."; return; }
+      if (!files.length) { status.textContent = "Choose at least one file."; return; }
+
+      const invalid = files.filter(file => {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        return !allowed.has(ext) || !file.size || file.size > 50 * 1024 * 1024;
+      });
+      if (invalid.length) {
+        status.textContent = invalid.map(file => {
+          const ext = (file.name.split(".").pop() || "").toLowerCase();
+          if (!allowed.has(ext)) return file.name + " (unsupported file type)";
+          if (!file.size) return file.name + " (empty file)";
+          return file.name + " (over 50 MB)";
+        }).join("; ") + ". Remove these files and try again.";
+        return;
+      }
 
       button.disabled = true;
       button.textContent = "Uploading…";
-      status.textContent = "Preparing secure upload…";
       const successScreen = document.getElementById("successScreen");
       successScreen.classList.add("is-loading");
-      document.getElementById("successTitle").textContent = "Uploading your file…";
-      document.getElementById("successMessage").textContent = "Please wait while your file is securely added to TPS School.";
+      document.getElementById("successTitle").textContent = "Uploading your files…";
+      document.getElementById("successMessage").textContent = "Please wait. Your files are being added one by one.";
       successScreen.hidden = false;
+
+      let uploadedCount = 0;
+      const failures = [];
       try {
         const token = await guestUser.getIdToken(true);
-        const safeName = file.name.replace(/[^\w.\-() ]/g, "_").slice(0,100);
-        const response = await fetch(uploadUrl, {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + token,
-            "Content-Type": file.type || "application/octet-stream",
-            "X-File-Name": encodeURIComponent(safeName),
-            "X-Class-Name": className,
-            "X-Subject": subject
-          },
-          body: file
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Upload failed.");
-        await addDoc(collection(db, "schoolFiles"), {
-          name: safeName,
-          originalName: safeName,
-          storagePath: result.path,
-          downloadURL: result.publicUrl,
-          size: file.size,
-          contentType: file.type || "application/octet-stream",
-          uploadedBy: guestUser.uid,
-          className,
-          subject,
-          createdAt: serverTimestamp()
-        });
-        document.getElementById("publicUploadForm").reset();
-        document.querySelector(".upload-card").hidden = true;
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index];
+          button.textContent = "Uploading " + (index + 1) + " of " + files.length + "…";
+          document.getElementById("successMessage").textContent =
+            "Uploading " + (index + 1) + " of " + files.length + ": " + file.name;
+
+          try {
+            const safeName = file.name.replace(/[^\w.\-() ]/g, "_").slice(0,100);
+            const response = await fetch(uploadUrl, {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": file.type || "application/octet-stream",
+                "X-File-Name": encodeURIComponent(safeName),
+                "X-Class-Name": className,
+                "X-Subject": subject
+              },
+              body: file
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.error || "Upload failed.");
+            await addDoc(collection(db, "schoolFiles"), {
+              name: safeName,
+              originalName: safeName,
+              storagePath: result.path,
+              downloadURL: result.publicUrl,
+              size: file.size,
+              contentType: file.type || "application/octet-stream",
+              uploadedBy: guestUser.uid,
+              className,
+              subject,
+              createdAt: serverTimestamp()
+            });
+            uploadedCount++;
+          } catch (error) {
+            console.error("Public upload failed for " + file.name, error);
+            failures.push(file.name + ": " + (error.message || "Upload failed"));
+          }
+        }
+
         successScreen.classList.remove("is-loading");
-        playSuccessChime();
-        document.getElementById("successTitle").textContent = "Upload Successful!";
-        document.getElementById("successMessage").textContent = "Your file has been safely added to the school library.";
-        window.setTimeout(() => { window.location.href = "./?skipIntro=1"; }, 2500);
+        if (failures.length === 0) {
+          document.getElementById("publicUploadForm").reset();
+          document.querySelector(".upload-card").hidden = true;
+          playSuccessChime();
+          document.getElementById("successTitle").textContent =
+            uploadedCount === 1 ? "Upload Successful!" : "All Files Uploaded!";
+          document.getElementById("successMessage").textContent =
+            uploadedCount + (uploadedCount === 1 ? " file has" : " files have") +
+            " been safely added to the school library.";
+          window.setTimeout(() => { window.location.href = "./?skipIntro=1"; }, 2500);
+        } else {
+          successScreen.hidden = true;
+          status.textContent = uploadedCount + " file(s) uploaded. " +
+            failures.length + " failed: " + failures.join(" | ") +
+            ". Please retry only the files that failed.";
+        }
       } catch (error) {
         console.error(error);
         successScreen.hidden = true;
         successScreen.classList.remove("is-loading");
-        status.textContent = error.message || "Could not upload this file.";
+        status.textContent = error.message || "Could not upload these files.";
       } finally {
         button.disabled = false;
-        button.textContent = "Upload file";
+        button.textContent = "Upload files";
       }
-    });
+    });;
   </script>
 </body>
 </html>
