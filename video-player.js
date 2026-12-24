@@ -6,6 +6,7 @@
   let media=null, gestureStart=null, lastTap=0, rotation=0;
   function showPlayer(){
     document.body.classList.add("video-player-mode");
+    addRotateControl();
     document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item===nav));
     ["folderBrowser","filesSection","adminFileManager","official-datesheet"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
     section.hidden=false;
