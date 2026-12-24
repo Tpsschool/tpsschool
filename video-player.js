@@ -68,27 +68,8 @@
       if (button) button.textContent = "▱ Landscape";
     }
   }
-  function showControls(isNativeVideo) {
+  function showControls() {
     if (controls) controls.hidden = false;
-    var play = byId("videoPlayPause"), volume = byId("videoVolume");
-    var speed = byId("videoSpeed"), fullscreen = byId("videoFullscreen");
-    if (play) play.style.display = isNativeVideo ? "" : "none";
-    if (volume) volume.parentNode.style.display = isNativeVideo ? "" : "none";
-    if (speed) speed.parentNode.style.display = isNativeVideo ? "" : "none";
-    if (fullscreen) fullscreen.onclick = function () {
-      if (fullscreenActive()) exitFullscreen();
-      else if (!enterFullscreen(stage)) hint.textContent = "Fullscreen is not supported by this browser.";
-    };
-    var rotate = byId("videoRotate");
-    if (rotate) rotate.onclick = function () {
-      rotation = (rotation + 90) % 360;
-      var mediaFrame = stage.querySelector("iframe,video");
-      if (mediaFrame) {
-        mediaFrame.style.transform = "rotate(" + rotation + "deg)";
-        mediaFrame.style.transformOrigin = "center center";
-      }
-      rotate.textContent = rotation ? rotation + "° Rotate" : "↻ Rotate";
-    };
     var landscape = byId("videoLandscape");
     if (landscape) landscape.onclick = function () {
       var active = landscapeMode;
@@ -112,7 +93,7 @@
     frame.style.minHeight = "240px";
     frame.style.border = "0";
     stage.appendChild(frame);
-    showControls(false);
+    showControls();
   }
   function loadVideo(value) {
     var normalized = value;
@@ -160,7 +141,7 @@
       video.style.height = "100%";
       video.style.minHeight = "240px";
       stage.appendChild(video);
-      showControls(true);
+      showControls();
       var play = byId("videoPlayPause"), volume = byId("videoVolume");
       var speed = byId("videoSpeed");
       if (play) play.onclick = function () {
