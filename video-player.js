@@ -31,10 +31,12 @@
   }
   function addRotateControl(){
     controls.hidden=false;
-    if($("videoRotate"))return;
-    const rotate=document.createElement("button");
-    rotate.id="videoRotate";rotate.type="button";rotate.textContent="↻ Rotate";
-    rotate.setAttribute("aria-label","Rotate video 90 degrees");
+    let rotate=$("videoRotate");
+    if(!rotate){
+      rotate=document.createElement("button");
+      rotate.id="videoRotate";rotate.type="button";rotate.textContent="↻ Rotate";
+      controls.append(rotate);
+    }
     rotate.onclick=()=>{
       rotation=(rotation+90)%360;
       stage.style.setProperty("--video-rotation",rotation+"deg");
@@ -42,29 +44,28 @@
       rotate.textContent=rotation===0?"↻ Rotate":rotation+"° · Rotate";
       rotate.setAttribute("aria-label",rotation===0?"Rotate video 90 degrees":"Video rotated "+rotation+" degrees; rotate again");
     };
-    controls.append(rotate);
-    if(!$("videoLandscape")){
-      const landscape=document.createElement("button");
+    let landscape=$("videoLandscape");
+    if(!landscape){
+      landscape=document.createElement("button");
       landscape.id="videoLandscape";landscape.type="button";landscape.textContent="▱ Landscape";
-      landscape.setAttribute("aria-label","Enter landscape mode");
-      landscape.onclick=async()=>{
-        const active=document.body.classList.contains("video-landscape-fallback")||Boolean(document.fullscreenElement);
-        if(active){
-          document.body.classList.remove("video-landscape-fallback");
-          try{screen.orientation?.unlock?.();}catch(_){}
-          if(document.fullscreenElement)try{await document.exitFullscreen();}catch(_){}
-          landscape.textContent="▱ Landscape";
-          return;
-        }
-        try{
-          if(stage.requestFullscreen)await stage.requestFullscreen();
-          if(screen.orientation?.lock)await screen.orientation.lock("landscape");
-          else document.body.classList.add("video-landscape-fallback");
-        }catch(_){document.body.classList.add("video-landscape-fallback");}
-        landscape.textContent="↙ Exit landscape";
-      };
       controls.append(landscape);
     }
+    landscape.onclick=async()=>{
+      const active=document.body.classList.contains("video-landscape-fallback")||Boolean(document.fullscreenElement);
+      if(active){
+        document.body.classList.remove("video-landscape-fallback");
+        try{screen.orientation?.unlock?.();}catch(_){}
+        if(document.fullscreenElement)try{await document.exitFullscreen();}catch(_){}
+        landscape.textContent="▱ Landscape";
+        return;
+      }
+      try{
+        if(stage.requestFullscreen)await stage.requestFullscreen();
+        if(screen.orientation?.lock)await screen.orientation.lock("landscape");
+        else document.body.classList.add("video-landscape-fallback");
+      }catch(_){document.body.classList.add("video-landscape-fallback");}
+      landscape.textContent="↙ Exit landscape";
+    };
   }
   function addCustomControls(){
     controls.hidden=false;
