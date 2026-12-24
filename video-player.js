@@ -1,39 +1,57 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const nav = $("videoPlayerNav"), section = $("videoPlayerSection");
-  if (!nav || !section) return;
-  const stage = $("videoStage"), controls = $("videoControls");
-  let media = null;
-  function showPlayer() {\n    document.body.classList.add("video-player-mode");
-    document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === nav));
-    ["folderBrowser","filesSection","adminFileManager","official-datesheet"].forEach(id => { const el=$(id); if(el) el.hidden=true; });
+  const nav=$("videoPlayerNav"), section=$("videoPlayerSection");
+  if(!nav||!section)return;
+  const stage=$("videoStage"), controls=$("videoControls");
+  let media=null, gestureStart=null, lastTap=0;
+  function showPlayer(){
+    document.body.classList.add("video-player-mode");
+    document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item===nav));
+    ["folderBrowser","filesSection","adminFileManager","official-datesheet"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
     section.hidden=false;
-    const crumb=$("breadcrumbName"); if(crumb) crumb.textContent="Video Player";
-    $("sidebar")?.classList.remove("open");
-    $("mobileMenuBtn")?.setAttribute("aria-expanded","false");
+    const crumb=$("breadcrumbName");if(crumb)crumb.textContent="Video Player";
+    $("sidebar")?.classList.remove("open");$("mobileMenuBtn")?.setAttribute("aria-expanded","false");
   }
   nav.addEventListener("click",showPlayer);
-  function youtubeId(url) {
-    try { const u=new URL(url); if(u.hostname.includes("youtu.be")) return u.pathname.slice(1); if(u.hostname.includes("youtube.com")) return u.searchParams.get("v") || (u.pathname.includes("/embed/") ? u.pathname.split("/embed/")[1].split("/")[0] : null); } catch(_){} return null;
+  function getYouTubeId(url){
+    try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||(u.pathname.includes("/embed/")?u.pathname.split("/embed/")[1].split("/")[0]:null);}catch(_){}return null;
   }
-  function load(url) {
-    let parsed; try { parsed=new URL(url); } catch(_) { alert("Please enter a valid video link."); return; }
-    stage.replaceChildren(); controls.hidden=true; media=null;
-    const yt=youtubeId(url);
-    let frameUrl=null;
-    if(yt) frameUrl="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(yt)+"?rel=0";
-    else if(parsed.hostname.includes("vimeo.com")) { const id=parsed.pathname.split("/").filter(Boolean).pop(); if(/^\d+$/.test(id||"")) frameUrl="https://player.vimeo.com/video/"+id; }
-    if(frameUrl) {
-      const frame=document.createElement("iframe"); frame.src=frameUrl; frame.title="Lesson video"; frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"; frame.allowFullscreen=true; stage.append(frame);
-      return;
+  function addCustomControls(){
+    controls.hidden=false;
+    if(!$("videoBack10")){
+      const back=document.createElement("button");back.id="videoBack10";back.type="button";back.textContent="↶ 10s";
+      const forward=document.createElement("button");forward.id="videoForward10";forward.type="button";forward.textContent="10s ↷";
+      const theatre=document.createElement("button");theatre.id="videoTheatre";theatre.type="button";theatre.textContent="▣ Theatre";
+      const rotate=document.createElement("button");rotate.id="videoRotate";rotate.type="button";rotate.textContent="↻ Rotate";
+      const pip=document.createElement("button");pip.id="videoPip";pip.type="button";pip.textContent="▣ Mini player";
+      controls.append(back,forward,theatre,rotate,pip);
+      back.onclick=()=>{if(media)media.currentTime=Math.max(0,media.currentTime-10);};
+      forward.onclick=()=>{if(media)media.currentTime=Math.min(media.duration||Infinity,media.currentTime+10);};
+      theatre.onclick=()=>{stage.classList.toggle("video-theatre");theatre.textContent=stage.classList.contains("video-theatre")?"▣ Exit theatre":"▣ Theatre";};
+      rotate.onclick=()=>{stage.classList.toggle("video-rotated");rotate.textContent=stage.classList.contains("video-rotated")?"↺ Reset rotate":"↻ Rotate";};
+      pip.onclick=async()=>{if(media&&document.pictureInPictureEnabled){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await media.requestPictureInPicture();}catch(_){}}};
     }
-    if(!/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(parsed.pathname+parsed.search)) { stage.innerHTML='<div class="video-placeholder">Unsupported link<span>Use YouTube, Vimeo, or a direct MP4/WebM video URL.</span></div>'; return; }
-    const video=document.createElement("video"); video.src=url; video.controls=true; video.playsInline=true; video.preload="metadata"; stage.append(video); media=video; controls.hidden=false;
-    $("videoVolume").value="1"; $("videoSpeed").value="1";
+  }
+  function load(url){
+    let parsed;try{parsed=new URL(url);}catch(_){alert("Please enter a valid video link.");return;}
+    stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");controls.hidden=true;media=null;
+    const yt=getYouTubeId(url);let frameUrl=null;
+    if(yt)frameUrl="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(yt)+"?rel=0&iv_load_policy=3";
+    else if(parsed.hostname.includes("vimeo.com")){const id=parsed.pathname.split("/").filter(Boolean).pop();if(/^\d+$/.test(id||""))frameUrl="https://player.vimeo.com/video/"+id+"?title=0&byline=0&portrait=0";}
+    if(frameUrl){const frame=document.createElement("iframe");frame.src=frameUrl;frame.title="Lesson video";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;stage.append(frame);$("videoPlayerHint").textContent="Use the embedded player controls for sound and speed. Recommendations outside this player are hidden.";return;}
+    if(!/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(parsed.pathname+parsed.search)){stage.innerHTML='<div class="video-placeholder">Unsupported link<span>Use YouTube, Vimeo, or a direct MP4/WebM video URL.</span></div>';return;}
+    const video=document.createElement("video");video.src=url;video.controls=true;video.playsInline=true;video.preload="metadata";stage.append(video);media=video;addCustomControls();
+    $("videoVolume").value="1";$("videoSpeed").value="1";$("videoPlayerHint").textContent="Double-tap left/right to seek 10 seconds. Swipe up/down to adjust volume. Theatre, rotate and mini-player are available for direct videos.";
+    stage.addEventListener("touchstart",e=>{const t=e.touches[0];gestureStart={x:t.clientX,y:t.clientY,volume:media?.volume||1};},{passive:true});
+    stage.addEventListener("touchend",e=>{if(!media||!gestureStart)return;const t=e.changedTouches[0],dx=t.clientX-gestureStart.x,dy=t.clientY-gestureStart.y;
+      if(Math.abs(dy)>35&&Math.abs(dy)>Math.abs(dx)){media.volume=Math.max(0,Math.min(1,gestureStart.volume-dy/220));$("videoVolume").value=media.volume;}
+      else if(Math.abs(dx)<25){const now=Date.now();if(now-lastTap<300){const rect=stage.getBoundingClientRect();media.currentTime=Math.max(0,Math.min(media.duration||Infinity,media.currentTime+(t.clientX<rect.left+rect.width/2?-10:10)));}lastTap=now;}
+      gestureStart=null;
+    },{passive:true});
   }
   $("videoLinkForm").addEventListener("submit",e=>{e.preventDefault();load($("videoLinkInput").value.trim());});
-  $("videoPlayPause").addEventListener("click",()=>{ if(!media)return; if(media.paused) media.play().catch(()=>{}); else media.pause(); });
+  $("videoPlayPause").addEventListener("click",()=>{if(!media)return;if(media.paused)media.play().catch(()=>{});else media.pause();});
   $("videoVolume").addEventListener("input",e=>{if(media)media.volume=Number(e.target.value);});
   $("videoSpeed").addEventListener("change",e=>{if(media)media.playbackRate=Number(e.target.value);});
-  $("videoFullscreen").addEventListener("click",()=>{if(!media)return; if(media.requestFullscreen)media.requestFullscreen().catch(()=>{});});
+  $("videoFullscreen").addEventListener("click",()=>{if(media&&media.requestFullscreen)media.requestFullscreen().catch(()=>{});else{const frame=stage.querySelector("iframe");frame?.requestFullscreen?.().catch(()=>{});}});
 })();
