@@ -30,3 +30,11 @@ body.video-player-mode .main-content > .topbar{display:none!important}
 body.video-player-mode .main-content{padding:12px 24px!important}
 
 .video-player-standalone{min-height:100vh;background:var(--bg,#081426)}.video-standalone-shell{width:min(1100px,100% - 32px);margin:0 auto;padding:24px 0 48px}.video-back-link{display:inline-block;margin:0 0 26px;color:var(--muted);text-decoration:none;font-weight:700}.video-player-standalone .video-player-section{display:block!important;max-width:none;padding:0}.video-player-standalone .video-stage{max-height:72vh}.video-player-standalone .video-player-heading h2{font-size:clamp(26px,4vw,38px)}
+
+/* Landscape mode: use native orientation lock where supported, with a rotated-screen fallback. */
+.video-landscape-fallback{overflow:hidden!important}
+.video-landscape-fallback .video-standalone-shell{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;padding:0}
+.video-landscape-fallback .video-back-link,.video-landscape-fallback .video-player-heading,.video-landscape-fallback .video-link-form,.video-landscape-fallback .video-player-hint{display:none!important}
+.video-landscape-fallback .video-player-section{position:static;padding:0!important;margin:0!important;max-width:none!important}
+.video-landscape-fallback .video-stage{position:fixed;left:50%;top:50%;width:100vh;height:100vw;max-height:none;aspect-ratio:auto;transform:translate(-50%,-50%) rotate(90deg);border:0;border-radius:0;z-index:10000}
+.video-landscape-fallback .video-controls{position:fixed;left:0;right:0;bottom:0;z-index:10001;margin:0;border-radius:0;justify-content:center;background:rgba(5,14,27,.94)}
