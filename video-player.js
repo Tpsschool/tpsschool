@@ -43,6 +43,28 @@
       rotate.setAttribute("aria-label",rotation===0?"Rotate video 90 degrees":"Video rotated "+rotation+" degrees; rotate again");
     };
     controls.append(rotate);
+    if(!$("videoLandscape")){
+      const landscape=document.createElement("button");
+      landscape.id="videoLandscape";landscape.type="button";landscape.textContent="▱ Landscape";
+      landscape.setAttribute("aria-label","Enter landscape mode");
+      landscape.onclick=async()=>{
+        const active=document.body.classList.contains("video-landscape-fallback")||Boolean(document.fullscreenElement);
+        if(active){
+          document.body.classList.remove("video-landscape-fallback");
+          try{screen.orientation?.unlock?.();}catch(_){}
+          if(document.fullscreenElement)try{await document.exitFullscreen();}catch(_){}
+          landscape.textContent="▱ Landscape";
+          return;
+        }
+        try{
+          if(stage.requestFullscreen)await stage.requestFullscreen();
+          if(screen.orientation?.lock)await screen.orientation.lock("landscape");
+          else document.body.classList.add("video-landscape-fallback");
+        }catch(_){document.body.classList.add("video-landscape-fallback");}
+        landscape.textContent="↙ Exit landscape";
+      };
+      controls.append(landscape);
+    }
   }
   function addCustomControls(){
     controls.hidden=false;
@@ -61,7 +83,8 @@
   }
   function load(url){
     let parsed;try{parsed=new URL(url);}catch(_){alert("Please enter a valid video link.");return;}
-    stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");stage.style.removeProperty("--video-rotation");rotation=0;controls.hidden=true;media=null;
+    stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");stage.style.removeProperty("--video-rotation");document.body.classList.remove("video-landscape-fallback");rotation=0;controls.hidden=true;media=null;
+    $("videoPlayPause").hidden=false;$("videoVolume").closest("label").hidden=false;$("videoSpeed").closest("label").hidden=false;
     const yt=getYouTubeId(url);let frameUrl=null;
     if(yt)frameUrl="https://www.youtube.com/embed/"+encodeURIComponent(yt)+"?playsinline=1&rel=0";
     else if(parsed.hostname.includes("vimeo.com")){const id=parsed.pathname.split("/").filter(Boolean).pop();if(/^\d+$/.test(id||""))frameUrl="https://player.vimeo.com/video/"+id+"?title=0&byline=0&portrait=0";}
@@ -71,10 +94,11 @@
       frame.referrerPolicy="strict-origin-when-cross-origin";
       frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen=true;stage.append(frame);addRotateControl();
+      $("videoPlayPause").hidden=true;$("videoVolume").closest("label").hidden=true;$("videoSpeed").closest("label").hidden=true;
       let fallback=$("videoExternalFallback");
       if(!fallback){fallback=document.createElement("a");fallback.id="videoExternalFallback";fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.style.cssText="display:inline-block;margin:10px 0;color:var(--accent,#62b6ff);font-size:13px";$("videoPlayerHint").before(fallback);}
-      fallback.href="https://www.youtube.com/watch?v="+encodeURIComponent(yt);
-      fallback.textContent="If the video does not play here, open it on YouTube ↗";
+      fallback.href=yt?"https://www.youtube.com/watch?v="+encodeURIComponent(yt):parsed.href;
+      fallback.textContent=yt?"If the video does not play here, open it on YouTube ↗":"If the video does not play here, open it on Vimeo ↗";
       fallback.hidden=false;
       $("videoPlayerHint").textContent="Use the controls inside the video for sound and playback speed. If the school board browser blocks embedded playback, use the link below the player.";
       return;
