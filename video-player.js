@@ -129,7 +129,8 @@
       setLandscapeOff();
       if (fullscreenActive()) exitFullscreen();
     }
-    if (videoPlayer) { try { videoPlayer.dispose(); } catch (e) {} videoPlayer = null; }\n    stage.innerHTML = "";
+    if (videoPlayer) { try { videoPlayer.dispose(); } catch (e) {} videoPlayer = null; }
+    stage.innerHTML = "";
     if (controls) controls.hidden = true;
     hint.textContent = "Loading video…";
 
