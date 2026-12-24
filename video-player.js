@@ -94,7 +94,7 @@
       frame.src=frameUrl;frame.title="Lesson video";
       frame.referrerPolicy="strict-origin-when-cross-origin";
       frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      frame.allowFullscreen=true;stage.append(frame);addRotateControl();
+      frame.allowFullscreen=true;\n      frame.onload=()=>{ $("videoPlayerHint").textContent="Video player loaded. If playback stays blank, this video may block embedding; use the YouTube link below."; };\n      stage.append(frame);addRotateControl();
       $("videoPlayPause").hidden=true;$("videoVolume").closest("label").hidden=true;$("videoSpeed").closest("label").hidden=true;
       let fallback=$("videoExternalFallback");
       if(!fallback){fallback=document.createElement("a");fallback.id="videoExternalFallback";fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.style.cssText="display:inline-block;margin:10px 0;color:var(--accent,#62b6ff);font-size:13px";$("videoPlayerHint").before(fallback);}
@@ -119,7 +119,7 @@
   function submitVideoLink(e){
     e.preventDefault();
     let value=(linkInput.value||"").trim();
-    if(value && !/^https?:\\/\\//i.test(value)) value="https://"+value;
+    if(value && value.indexOf("http://")!==0 && value.indexOf("https://")!==0) value="https://"+value;
     if(!value){$("videoPlayerHint").textContent="Paste a YouTube, Vimeo, or direct MP4 video link first.";linkInput.focus();return;}
     linkInput.value=value;
     load(value);
