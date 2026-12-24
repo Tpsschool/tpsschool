@@ -17,7 +17,17 @@
   }
   nav?.addEventListener("click",showPlayer,true);
   function getYouTubeId(url){
-    try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||(u.pathname.includes("/embed/")?u.pathname.split("/embed/")[1].split("/")[0]:null);}catch(_){}return null;
+    try{
+      const u=new URL(url), host=u.hostname.toLowerCase(), parts=u.pathname.split("/").filter(Boolean);
+      if(host==="youtu.be"||host.endsWith(".youtu.be"))return parts[0]||null;
+      if(host.includes("youtube.com")){
+        const fromQuery=u.searchParams.get("v");
+        if(fromQuery)return fromQuery;
+        const marker=parts.findIndex(part=>["embed","shorts","live","v"].includes(part));
+        if(marker>=0)return parts[marker+1]||null;
+      }
+    }catch(_){}
+    return null;
   }
   function addRotateControl(){
     controls.hidden=false;
@@ -53,9 +63,23 @@
     let parsed;try{parsed=new URL(url);}catch(_){alert("Please enter a valid video link.");return;}
     stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");stage.style.removeProperty("--video-rotation");rotation=0;controls.hidden=true;media=null;
     const yt=getYouTubeId(url);let frameUrl=null;
-    if(yt)frameUrl="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(yt)+"?rel=0&iv_load_policy=3";
+    if(yt)frameUrl="https://www.youtube.com/embed/"+encodeURIComponent(yt)+"?playsinline=1&rel=0";
     else if(parsed.hostname.includes("vimeo.com")){const id=parsed.pathname.split("/").filter(Boolean).pop();if(/^\d+$/.test(id||""))frameUrl="https://player.vimeo.com/video/"+id+"?title=0&byline=0&portrait=0";}
-    if(frameUrl){const frame=document.createElement("iframe");frame.src=frameUrl;frame.title="Lesson video";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;stage.append(frame);addRotateControl();$("videoPlayerHint").textContent="Rotate works here too. Use the embedded player controls for sound and speed.";return;}
+    if(frameUrl){
+      const frame=document.createElement("iframe");
+      frame.src=frameUrl;frame.title="Lesson video";
+      frame.referrerPolicy="strict-origin-when-cross-origin";
+      frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen=true;stage.append(frame);addRotateControl();
+      let fallback=$("videoExternalFallback");
+      if(!fallback){fallback=document.createElement("a");fallback.id="videoExternalFallback";fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.style.cssText="display:inline-block;margin:10px 0;color:var(--accent,#62b6ff);font-size:13px";$("videoPlayerHint").before(fallback);}
+      fallback.href="https://www.youtube.com/watch?v="+encodeURIComponent(yt);
+      fallback.textContent="If the video does not play here, open it on YouTube ↗";
+      fallback.hidden=false;
+      $("videoPlayerHint").textContent="Use the controls inside the video for sound and playback speed. If the school board browser blocks embedded playback, use the link below the player.";
+      return;
+    }
+    const fallback=$("videoExternalFallback");if(fallback)fallback.hidden=true;
     if(!/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(parsed.pathname+parsed.search)){stage.innerHTML='<div class="video-placeholder">Unsupported link<span>Use YouTube, Vimeo, or a direct MP4/WebM video URL.</span></div>';return;}
     const video=document.createElement("video");video.src=url;video.controls=true;video.playsInline=true;video.preload="metadata";stage.append(video);media=video;addCustomControls();
     $("videoVolume").value="1";$("videoSpeed").value="1";$("videoPlayerHint").textContent="Double-tap left/right to seek 10 seconds. Swipe up/down to adjust volume. Theatre, rotate and mini-player are available for direct videos.";
