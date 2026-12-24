@@ -115,7 +115,17 @@
       gestureStart=null;
     },{passive:true});
   }
-  $("videoLinkForm").addEventListener("submit",e=>{e.preventDefault();load($("videoLinkInput").value.trim());});
+  const linkForm=$("videoLinkForm"), linkInput=$("videoLinkInput");
+  function submitVideoLink(e){
+    e.preventDefault();
+    let value=(linkInput.value||"").trim();
+    if(value && !/^https?:\\/\\//i.test(value)) value="https://"+value;
+    if(!value){$("videoPlayerHint").textContent="Paste a YouTube, Vimeo, or direct MP4 video link first.";linkInput.focus();return;}
+    linkInput.value=value;
+    load(value);
+  }
+  linkForm.addEventListener("submit",submitVideoLink);
+  $("videoLoadButton")?.addEventListener("click",submitVideoLink);
   $("videoPlayPause").addEventListener("click",()=>{if(!media)return;if(media.paused)media.play().catch(()=>{});else media.pause();});
   $("videoVolume").addEventListener("input",e=>{if(media)media.volume=Number(e.target.value);});
   $("videoSpeed").addEventListener("change",e=>{if(media)media.playbackRate=Number(e.target.value);});
