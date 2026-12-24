@@ -2,7 +2,7 @@
   function byId(id) { return document.getElementById(id); }
   var form = byId("videoLinkForm"), input = byId("videoLinkInput");
   var stage = byId("videoStage"), hint = byId("videoPlayerHint");
-  var controls = byId("videoControls"), rotation = 0, landscapeFallback = false;
+  var controls = byId("videoControls"), rotation = 0, landscapeFallback = false, landscapeMode = false;
 
   if (!form || !input || !stage || !hint) return;
   hint.textContent = "Player ready — paste a lesson link.";
@@ -34,6 +34,7 @@
     }
   }
   function setLandscape(active) {
+    landscapeMode = active;
     var button = byId("videoLandscape");
     var orientation = screen.orientation;
     if (active) {
@@ -81,13 +82,16 @@
     var rotate = byId("videoRotate");
     if (rotate) rotate.onclick = function () {
       rotation = (rotation + 90) % 360;
-      stage.style.transform = "rotate(" + rotation + "deg)";
-      stage.style.transformOrigin = "center center";
+      var mediaFrame = stage.querySelector("iframe,video");
+      if (mediaFrame) {
+        mediaFrame.style.transform = "rotate(" + rotation + "deg)";
+        mediaFrame.style.transformOrigin = "center center";
+      }
       rotate.textContent = rotation ? rotation + "° Rotate" : "↻ Rotate";
     };
     var landscape = byId("videoLandscape");
     if (landscape) landscape.onclick = function () {
-      var active = landscapeFallback || (screen.orientation && screen.orientation.type && screen.orientation.type.indexOf("landscape") === 0);
+      var active = landscapeMode;
       if (active) {
         setLandscape(false);
         if (fullscreenActive()) exitFullscreen();
@@ -116,6 +120,8 @@
     input.value = normalized;
     stage.innerHTML = "";
     stage.style.transform = "";
+    var oldMedia = stage.querySelector("iframe,video");
+    if (oldMedia) oldMedia.style.transform = "";
     rotation = 0;
     setLandscape(false);
     if (controls) controls.hidden = true;
