@@ -4,3 +4,9 @@
 .video-stage video{transition:transform .2s ease}
 .video-controls button{cursor:pointer}
 .video-player-section{max-width:1100px;margin:0 auto}
+
+/* Strictly isolate the player view from all legacy dashboard sections. */
+body.video-player-mode .main-content > :not(.topbar):not(#videoPlayerSection){display:none!important}
+body.video-player-mode .main-content > #videoPlayerSection{display:block!important}
+body.video-player-mode .main-content{padding-top:16px}
+body.video-player-mode .board-countdown{display:none!important}
