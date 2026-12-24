@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const nav=$("videoPlayerNav"), section=$("videoPlayerSection");
-  if(!nav||!section)return;
+  if(!section)return;
   const stage=$("videoStage"), controls=$("videoControls");
   let media=null, gestureStart=null, lastTap=0, rotation=0;
   function showPlayer(){
@@ -15,17 +15,7 @@
     const crumb=$("breadcrumbName");if(crumb)crumb.textContent="Video Player";
     $("sidebar")?.classList.remove("open");$("mobileMenuBtn")?.setAttribute("aria-expanded","false");
   }
-  nav.addEventListener("click",showPlayer,true);
-  document.addEventListener("click",event=>{
-    if(event.target.closest("#videoPlayerNav")){
-      document.body.classList.add("video-player-mode");
-      document.querySelectorAll(".main-content > *").forEach(el=>{
-        if(el.id!=="videoPlayerSection" && !el.classList.contains("topbar")) el.hidden=true;
-      });
-      section.hidden=false;
-      document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item===nav));
-    }
-  },true);
+  nav?.addEventListener("click",showPlayer,true);
   function getYouTubeId(url){
     try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||(u.pathname.includes("/embed/")?u.pathname.split("/embed/")[1].split("/")[0]:null);}catch(_){}return null;
   }
@@ -81,4 +71,5 @@
   $("videoVolume").addEventListener("input",e=>{if(media)media.volume=Number(e.target.value);});
   $("videoSpeed").addEventListener("change",e=>{if(media)media.playbackRate=Number(e.target.value);});
   $("videoFullscreen").addEventListener("click",()=>{if(media&&media.requestFullscreen)media.requestFullscreen().catch(()=>{});else{const frame=stage.querySelector("iframe");frame?.requestFullscreen?.().catch(()=>{});}});
+  if(!nav){document.body.classList.add("video-player-standalone");addRotateControl();}
 })();
