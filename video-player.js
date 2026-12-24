@@ -1,11 +1,8 @@
 (function () {
   function byId(id) { return document.getElementById(id); }
-  var form = byId("videoLinkForm");
-  var input = byId("videoLinkInput");
-  var stage = byId("videoStage");
-  var hint = byId("videoPlayerHint");
-  var controls = byId("videoControls");
-  var rotation = 0;
+  var form = byId("videoLinkForm"), input = byId("videoLinkInput");
+  var stage = byId("videoStage"), hint = byId("videoPlayerHint");
+  var controls = byId("videoControls"), rotation = 0, landscapeFallback = false;
 
   if (!form || !input || !stage || !hint) return;
   hint.textContent = "Player ready — paste a lesson link.";
@@ -18,8 +15,69 @@
     var match = value.match(/vimeo\.com\/(?:video\/)?([0-9]+)/i);
     return match ? match[1] : null;
   }
-  function showControls() {
+  function fullscreenActive() {
+    return document.fullscreenElement || document.webkitFullscreenElement;
+  }
+  function enterFullscreen(element) {
+    var request = element.requestFullscreen || element.webkitRequestFullscreen;
+    if (!request) return false;
+    try {
+      var result = request.call(element);
+      if (result && result.catch) result.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function exitFullscreen() {
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) {
+      try { exit.call(document); } catch (e) {}
+    }
+  }
+  function setLandscape(active) {
+    var button = byId("videoLandscape");
+    var orientation = screen.orientation;
+    if (active) {
+      var locked = false;
+      if (orientation && orientation.lock) {
+        try {
+          var promise = orientation.lock("landscape");
+          if (promise && promise.then) {
+            promise.then(function () {
+              document.body.classList.remove("video-landscape-fallback");
+              landscapeFallback = false;
+            }).catch(function () {
+              document.body.classList.add("video-landscape-fallback");
+              landscapeFallback = true;
+            });
+            locked = true;
+          }
+        } catch (e) {}
+      }
+      if (!locked) {
+        document.body.classList.add("video-landscape-fallback");
+        landscapeFallback = true;
+      }
+      if (button) button.textContent = "↙ Exit landscape";
+    } else {
+      if (orientation && orientation.unlock) {
+        try { orientation.unlock(); } catch (e) {}
+      }
+      document.body.classList.remove("video-landscape-fallback");
+      landscapeFallback = false;
+      if (button) button.textContent = "▱ Landscape";
+    }
+  }
+  function showControls(isNativeVideo) {
     if (controls) controls.hidden = false;
+    var play = byId("videoPlayPause"), volume = byId("videoVolume");
+    var speed = byId("videoSpeed"), fullscreen = byId("videoFullscreen");
+    if (play) play.style.display = isNativeVideo ? "" : "none";
+    if (volume) volume.parentNode.style.display = isNativeVideo ? "" : "none";
+    if (speed) speed.parentNode.style.display = isNativeVideo ? "" : "none";
+    if (fullscreen) fullscreen.onclick = function () {
+      if (fullscreenActive()) exitFullscreen();
+      else if (!enterFullscreen(stage)) hint.textContent = "Fullscreen is not supported by this browser.";
+    };
     var rotate = byId("videoRotate");
     if (rotate) rotate.onclick = function () {
       rotation = (rotation + 90) % 360;
@@ -29,20 +87,13 @@
     };
     var landscape = byId("videoLandscape");
     if (landscape) landscape.onclick = function () {
-      var active = document.fullscreenElement || document.webkitFullscreenElement;
+      var active = landscapeFallback || (screen.orientation && screen.orientation.type && screen.orientation.type.indexOf("landscape") === 0);
       if (active) {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        landscape.textContent = "▱ Landscape";
+        setLandscape(false);
+        if (fullscreenActive()) exitFullscreen();
       } else {
-        var request = stage.requestFullscreen || stage.webkitRequestFullscreen;
-        if (request) {
-          var result = request.call(stage);
-          if (result && result.catch) result.catch(function () {});
-        } else {
-          document.body.classList.toggle("video-landscape-fallback");
-        }
-        landscape.textContent = "↙ Exit landscape";
+        if (!fullscreenActive()) enterFullscreen(stage);
+        setLandscape(true);
       }
     };
   }
@@ -57,7 +108,7 @@
     frame.style.minHeight = "240px";
     frame.style.border = "0";
     stage.appendChild(frame);
-    showControls();
+    showControls(false);
   }
   function loadVideo(value) {
     var normalized = value;
@@ -66,13 +117,14 @@
     stage.innerHTML = "";
     stage.style.transform = "";
     rotation = 0;
+    setLandscape(false);
     if (controls) controls.hidden = true;
     hint.textContent = "Loading video…";
 
     var id = youtubeId(normalized);
     if (id) {
       embedFrame("https://www.youtube-nocookie.com/embed/" + id + "?playsinline=1&rel=0", "YouTube lesson");
-      hint.textContent = "Use the YouTube player's own sound and speed controls. If embedding is blocked, open the lesson on YouTube.";
+      hint.textContent = "Use YouTube's own sound and speed controls. Rotate and Landscape work from the buttons below.";
       var old = byId("videoExternalFallback");
       if (!old) {
         old = document.createElement("a");
@@ -87,14 +139,12 @@
       old.style.margin = "10px 0";
       return;
     }
-
     var vimeo = vimeoId(normalized);
     if (vimeo) {
       embedFrame("https://player.vimeo.com/video/" + vimeo, "Vimeo lesson");
-      hint.textContent = "Use the Vimeo player's own sound and playback controls.";
+      hint.textContent = "Use Vimeo's own sound and playback controls. Rotate and Landscape work below.";
       return;
     }
-
     if (/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(normalized)) {
       var video = document.createElement("video");
       video.src = normalized;
@@ -104,9 +154,8 @@
       video.style.height = "100%";
       video.style.minHeight = "240px";
       stage.appendChild(video);
-      showControls();
-      var play = byId("videoPlayPause");
-      var volume = byId("videoVolume");
+      showControls(true);
+      var play = byId("videoPlayPause"), volume = byId("videoVolume");
       var speed = byId("videoSpeed");
       if (play) play.onclick = function () {
         if (video.paused) video.play();
@@ -114,19 +163,12 @@
       };
       if (volume) volume.oninput = function () { video.volume = Number(volume.value); };
       if (speed) speed.onchange = function () { video.playbackRate = Number(speed.value); };
-      var fullscreen = byId("videoFullscreen");
-      if (fullscreen) fullscreen.onclick = function () {
-        var request = video.requestFullscreen || video.webkitRequestFullscreen;
-        if (request) request.call(video);
-      };
-      hint.textContent = "Video loaded. Sound, speed and fullscreen controls are available.";
+      hint.textContent = "Video loaded. Play, volume, speed, fullscreen, rotate and landscape controls are available.";
       return;
     }
-
     hint.textContent = "Unsupported link. Paste a YouTube, Vimeo, or direct MP4/WebM link.";
     stage.innerHTML = '<div class="video-placeholder">Unsupported link<span>Paste a full YouTube, Vimeo or MP4 link.</span></div>';
   }
-
   form.addEventListener("submit", function (event) {
     if (event && event.preventDefault) event.preventDefault();
     var value = input.value.replace(/^\s+|\s+$/g, "");
@@ -138,5 +180,5 @@
     loadVideo(value);
     return false;
   });
-  showControls();
+  showControls(false);
 })();
