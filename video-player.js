@@ -3,7 +3,7 @@
   const nav=$("videoPlayerNav"), section=$("videoPlayerSection");
   if(!nav||!section)return;
   const stage=$("videoStage"), controls=$("videoControls");
-  let media=null, gestureStart=null, lastTap=0;
+  let media=null, gestureStart=null, lastTap=0, rotation=0;
   function showPlayer(){
     document.body.classList.add("video-player-mode");
     document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item===nav));
@@ -16,29 +16,43 @@
   function getYouTubeId(url){
     try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||(u.pathname.includes("/embed/")?u.pathname.split("/embed/")[1].split("/")[0]:null);}catch(_){}return null;
   }
+  function addRotateControl(){
+    controls.hidden=false;
+    if($("videoRotate"))return;
+    const rotate=document.createElement("button");
+    rotate.id="videoRotate";rotate.type="button";rotate.textContent="↻ Rotate";
+    rotate.setAttribute("aria-label","Rotate video 90 degrees");
+    rotate.onclick=()=>{
+      rotation=(rotation+90)%360;
+      stage.style.setProperty("--video-rotation",rotation+"deg");
+      stage.classList.toggle("video-rotated",rotation!==0);
+      rotate.textContent=rotation===0?"↻ Rotate":rotation+"° · Rotate";
+      rotate.setAttribute("aria-label",rotation===0?"Rotate video 90 degrees":"Video rotated "+rotation+" degrees; rotate again");
+    };
+    controls.append(rotate);
+  }
   function addCustomControls(){
     controls.hidden=false;
+    addRotateControl();
     if(!$("videoBack10")){
       const back=document.createElement("button");back.id="videoBack10";back.type="button";back.textContent="↶ 10s";
       const forward=document.createElement("button");forward.id="videoForward10";forward.type="button";forward.textContent="10s ↷";
       const theatre=document.createElement("button");theatre.id="videoTheatre";theatre.type="button";theatre.textContent="▣ Theatre";
-      const rotate=document.createElement("button");rotate.id="videoRotate";rotate.type="button";rotate.textContent="↻ Rotate";
       const pip=document.createElement("button");pip.id="videoPip";pip.type="button";pip.textContent="▣ Mini player";
-      controls.append(back,forward,theatre,rotate,pip);
+      controls.append(back,forward,theatre,pip);
       back.onclick=()=>{if(media)media.currentTime=Math.max(0,media.currentTime-10);};
       forward.onclick=()=>{if(media)media.currentTime=Math.min(media.duration||Infinity,media.currentTime+10);};
       theatre.onclick=()=>{stage.classList.toggle("video-theatre");theatre.textContent=stage.classList.contains("video-theatre")?"▣ Exit theatre":"▣ Theatre";};
-      rotate.onclick=()=>{stage.classList.toggle("video-rotated");rotate.textContent=stage.classList.contains("video-rotated")?"↺ Reset rotate":"↻ Rotate";};
       pip.onclick=async()=>{if(media&&document.pictureInPictureEnabled){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await media.requestPictureInPicture();}catch(_){}}};
     }
   }
   function load(url){
     let parsed;try{parsed=new URL(url);}catch(_){alert("Please enter a valid video link.");return;}
-    stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");controls.hidden=true;media=null;
+    stage.replaceChildren();stage.classList.remove("video-theatre","video-rotated");stage.style.removeProperty("--video-rotation");rotation=0;controls.hidden=true;media=null;
     const yt=getYouTubeId(url);let frameUrl=null;
     if(yt)frameUrl="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(yt)+"?rel=0&iv_load_policy=3";
     else if(parsed.hostname.includes("vimeo.com")){const id=parsed.pathname.split("/").filter(Boolean).pop();if(/^\d+$/.test(id||""))frameUrl="https://player.vimeo.com/video/"+id+"?title=0&byline=0&portrait=0";}
-    if(frameUrl){const frame=document.createElement("iframe");frame.src=frameUrl;frame.title="Lesson video";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;stage.append(frame);$("videoPlayerHint").textContent="Use the embedded player controls for sound and speed. Recommendations outside this player are hidden.";return;}
+    if(frameUrl){const frame=document.createElement("iframe");frame.src=frameUrl;frame.title="Lesson video";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;stage.append(frame);addRotateControl();$("videoPlayerHint").textContent="Rotate works here too. Use the embedded player controls for sound and speed.";return;}
     if(!/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(parsed.pathname+parsed.search)){stage.innerHTML='<div class="video-placeholder">Unsupported link<span>Use YouTube, Vimeo, or a direct MP4/WebM video URL.</span></div>';return;}
     const video=document.createElement("video");video.src=url;video.controls=true;video.playsInline=true;video.preload="metadata";stage.append(video);media=video;addCustomControls();
     $("videoVolume").value="1";$("videoSpeed").value="1";$("videoPlayerHint").textContent="Double-tap left/right to seek 10 seconds. Swipe up/down to adjust volume. Theatre, rotate and mini-player are available for direct videos.";
