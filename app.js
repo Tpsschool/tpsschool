@@ -801,7 +801,7 @@ $("folderBrowser").addEventListener("click", event => {
     renderFolderBrowser();
   }
 });
-document.querySelectorAll(".nav-item[data-filter]").forEach(button => button.addEventListener("click", () => {
+document.querySelectorAll(".nav-item[data-filter]").forEach(button => button.addEventListener("click", () => {\n  document.body.classList.remove("video-player-mode");
   document.querySelectorAll(".nav-item[data-filter]").forEach(item => item.classList.toggle("active", item === button));
   activeFilter = button.dataset.filter;
   selectedLibraryClass = "";
@@ -819,7 +819,7 @@ document.querySelectorAll(".nav-item[data-filter]").forEach(button => button.add
 
 const adminManagerNav = $("adminFileManagerNav");
 if (adminManagerNav) {
-  adminManagerNav.addEventListener("click", () => {
+  adminManagerNav.addEventListener("click", () => {\n    document.body.classList.remove("video-player-mode");
     if (!isAdmin()) return toast("Admin access required.");
     adminManagerMode = true;
     $("adminFileManager").hidden = false;
