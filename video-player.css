@@ -14,3 +14,13 @@ body.video-player-mode .main-content > :not(.topbar):not(#videoPlayerSection){di
 body.video-player-mode .main-content > #videoPlayerSection{display:block!important}
 body.video-player-mode .main-content{padding-top:16px}
 body.video-player-mode .board-countdown{display:none!important}
+
+
+/* Video Player: remove unrelated TPS dashboard chrome while the player is active. */
+body.video-player-mode .sidebar-bottom,
+body.video-player-mode .sidebar-note,
+body.video-player-mode .storage-card,
+body.video-player-mode .side-label{display:none!important}
+body.video-player-mode .main-content > :not(.topbar):not(#videoPlayerSection){display:none!important;visibility:hidden!important}
+body.video-player-mode #videoPlayerSection{display:block!important;visibility:visible!important}
+body.video-player-mode .main-content > .topbar{display:flex!important}
