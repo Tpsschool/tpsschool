@@ -40,6 +40,7 @@
         <div class="side-label">WORKSPACE</div>
         <button class="nav-item active" data-filter="all"><span>▦</span> All files <span class="nav-count" id="allCount">0</span></button>
                 <button class="nav-item" data-filter="FAVOURITES"><span>☆</span> Favourites <span class="nav-count" id="favouriteCount">0</span></button>
+        <button class="nav-item" id="videoPlayerNav" type="button"><span>▶</span> Video Player</button>
         <button class="nav-item admin-file-manager-nav" id="adminFileManagerNav" type="button" hidden><span>▤</span> File Manager</button>
 
 
@@ -151,6 +152,18 @@
           </section>
         </div>
 
+        <section class="video-player-section" id="videoPlayerSection" hidden>
+          <div class="video-player-heading"><p class="eyebrow">LEARNING STUDIO</p><h2>Video Player</h2><p>Paste a YouTube, Vimeo, or direct video link to watch lessons.</p></div>
+          <form class="video-link-form" id="videoLinkForm"><input id="videoLinkInput" type="url" placeholder="Paste video link here…" aria-label="Video link" required><button class="primary-btn" type="submit">Load video</button></form>
+          <div class="video-stage" id="videoStage"><div class="video-placeholder">▶<span>Your lesson will appear here</span></div></div>
+          <div class="video-controls" id="videoControls" hidden>
+            <button type="button" id="videoPlayPause">▶ Play / Pause</button>
+            <label>Volume <input id="videoVolume" type="range" min="0" max="1" step="0.05" value="1"></label>
+            <label>Speed <select id="videoSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
+            <button type="button" id="videoFullscreen">⛶ Fullscreen</button>
+          </div>
+          <p class="video-player-hint">Sound and speed controls work for direct video files. YouTube/Vimeo use their own player controls.</p>
+        </section>
         <section class="folder-browser" id="folderBrowser"></section>
 
         <section class="files-section" id="filesSection" hidden>
@@ -275,6 +288,8 @@
       })();
     </script>
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="video-player.css?v=1" />
+    <script src="video-player.js?v=1"></script>
     <script type="module" src="app.js"></script>
   </body>
   </html>
