@@ -4,7 +4,7 @@
   if (!nav || !section) return;
   const stage = $("videoStage"), controls = $("videoControls");
   let media = null;
-  function showPlayer() {
+  function showPlayer() {\n    document.body.classList.add("video-player-mode");
     document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === nav));
     ["folderBrowser","filesSection","adminFileManager","official-datesheet"].forEach(id => { const el=$(id); if(el) el.hidden=true; });
     section.hidden=false;
