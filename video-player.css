@@ -24,3 +24,7 @@ body.video-player-mode .side-label{display:none!important}
 body.video-player-mode .main-content > :not(.topbar):not(#videoPlayerSection){display:none!important;visibility:hidden!important}
 body.video-player-mode #videoPlayerSection{display:block!important;visibility:visible!important}
 body.video-player-mode .main-content > .topbar{display:flex!important}
+
+/* The Video Player is a focused standalone workspace: hide the dashboard top bar too. */
+body.video-player-mode .main-content > .topbar{display:none!important}
+body.video-player-mode .main-content{padding:12px 24px!important}
