@@ -2,17 +2,17 @@
   function byId(id) { return document.getElementById(id); }
   var form = byId("videoLinkForm"), input = byId("videoLinkInput");
   var stage = byId("videoStage"), hint = byId("videoPlayerHint");
-  var controls = byId("videoControls"), landscapeMode = false, lockPending = false;
+  var controls = byId("videoControls"), landscapeMode = false, lockPending = false, videoPlayer = null;
 
   if (!form || !input || !stage || !hint) return;
   hint.textContent = "Player ready — paste a lesson link.";
 
   function youtubeId(value) {
-    var match = value.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?(?:.*&)?v=|embed\\/|shorts\\/|live\\/))([A-Za-z0-9_-]{11})/i);
+    var match = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/i);
     return match ? match[1] : null;
   }
   function vimeoId(value) {
-    var match = value.match(/vimeo\\.com\\/(?:video\\/)?([0-9]+)/i);
+    var match = value.match(/vimeo\.com\/(?:video\/)?([0-9]+)/i);
     return match ? match[1] : null;
   }
   function fullscreenActive() {
@@ -129,7 +129,7 @@
       setLandscapeOff();
       if (fullscreenActive()) exitFullscreen();
     }
-    stage.innerHTML = "";
+    if (videoPlayer) { try { videoPlayer.dispose(); } catch (e) {} videoPlayer = null; }\n    stage.innerHTML = "";
     if (controls) controls.hidden = true;
     hint.textContent = "Loading video…";
 
@@ -157,17 +157,38 @@
       hint.textContent = "Use Vimeo's own sound and playback controls. Use Landscape for a wider view.";
       return;
     }
-    if (/\\.(mp4|webm|ogg|m4v)(\\?.*)?$/i.test(normalized)) {
+    if (/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(normalized)) {
       var video = document.createElement("video");
-      video.src = normalized;
-      video.controls = true;
-      video.playsInline = true;
-      video.style.width = "100%";
-      video.style.height = "100%";
-      video.style.minHeight = "240px";
+      video.id = "tpsVideoJsPlayer";
+      video.className = "video-js vjs-default-skin vjs-big-play-centered";
+      video.setAttribute("controls", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("preload", "metadata");
+      video.setAttribute("data-setup", "{}");
+      var source = document.createElement("source");
+      source.src = normalized;
+      source.type = /\.webm(\?.*)?$/i.test(normalized) ? "video/webm" : (/\.ogg(\?.*)?$/i.test(normalized) ? "video/ogg" : "video/mp4");
+      video.appendChild(source);
       stage.appendChild(video);
+      if (window.videojs) {
+        videoPlayer = window.videojs(video, {
+          controls: true,
+          fluid: true,
+          responsive: true,
+          playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+          controlBar: { volumePanel: { inline: false } }
+        });
+        videoPlayer.ready(function () {
+          this.on("error", function () {
+            hint.textContent = "This video could not be played. Check the video link or format.";
+          });
+        });
+      } else {
+        video.controls = true;
+        video.style.width = "100%";
+      }
       showControls();
-      hint.textContent = "Video loaded. Use the video's controls for playback and sound.";
+      hint.textContent = "Video.js player ready. Speed, volume and fullscreen controls are available.";
       return;
     }
     hint.textContent = "Unsupported link. Paste a YouTube, Vimeo, or direct MP4/WebM link.";
