@@ -28,3 +28,5 @@ body.video-player-mode .main-content > .topbar{display:flex!important}
 /* The Video Player is a focused standalone workspace: hide the dashboard top bar too. */
 body.video-player-mode .main-content > .topbar{display:none!important}
 body.video-player-mode .main-content{padding:12px 24px!important}
+
+.video-player-standalone{min-height:100vh;background:var(--bg,#081426)}.video-standalone-shell{width:min(1100px,100% - 32px);margin:0 auto;padding:24px 0 48px}.video-back-link{display:inline-block;margin:0 0 26px;color:var(--muted);text-decoration:none;font-weight:700}.video-player-standalone .video-player-section{display:block!important;max-width:none;padding:0}.video-player-standalone .video-stage{max-height:72vh}.video-player-standalone .video-player-heading h2{font-size:clamp(26px,4vw,38px)}
